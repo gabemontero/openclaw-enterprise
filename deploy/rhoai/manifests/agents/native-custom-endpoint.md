@@ -215,6 +215,6 @@ oc logs -n "$WORKSPACE_NAMESPACE" "$(oc get pods -n "$WORKSPACE_NAMESPACE" \
   grep 'model_probe'
 ```
 
-Complete a model turn through the Control UI Route. The Agent Gateway's own
+[Enable OCC browser access](native-admin.md) and complete a model turn. The Agent Gateway's own
 catalog refresh reports a fetch failure; the key is delivered only inside the
 Sandbox, so that message is expected.

@@ -1,9 +1,10 @@
 # OpenShell dashboard and Keycloak
 
 Add an authenticated OpenShell dashboard to the OpenShift deployment. The
-dashboard runs in `openshell-system`; Keycloak and its operator run in
-`openshell-auth`. Keycloak is used only by this dashboard: OCC sign-in and the
-Agents' OpenShift OAuth login stay separate.
+dashboard runs in `openshell-system`. Keycloak and its operator run in
+`openshell-auth`. You can also use this Keycloak deployment for OCC sign-in
+with a [dedicated OCE OIDC client](../../../../docs/guides/deploy/oidc-keycloak.md#create-the-oce-client).
+Grant access to Agents through OCE IAM.
 
 Start after OCC, OpenShell, and the PostgreSQL cluster are working. Use a
 cluster-admin login and keep existing database credentials, PVCs, and OpenShell
@@ -39,6 +40,8 @@ oc -n openshell-auth get installplan "$KEYCLOAK_PLAN" -o json |
   jq -e '.spec.clusterServiceVersionNames == ["rhbk-operator.v26.6.7-opr.1"]'
 oc -n openshell-auth patch installplan "$KEYCLOAK_PLAN" \
   --type=merge -p '{"spec":{"approved":true}}'
+oc -n openshell-auth wait --for=jsonpath='{.status.installedCSV}'=rhbk-operator.v26.6.7-opr.1 \
+  subscription/rhbk-operator --timeout=5m
 oc -n openshell-auth wait --for=jsonpath='{.status.phase}'=Succeeded \
   csv/rhbk-operator.v26.6.7-opr.1 --timeout=5m
 ```
@@ -188,7 +191,10 @@ The post-renderer resolves `$KEYCLOAK_HOST` to the router Service ClusterIP
 inside the dashboard Pod. OIDC discovery and token exchange keep the public
 issuer name while egress stays on the allowed internal path, including on
 clusters whose apps DNS returns the external load balancer. Use it on every
-dashboard upgrade.
+dashboard upgrade. If the router requires the PROXY protocol, use the address
+of the load balancer that sends the PROXY header. Set `ROUTER_IP` and
+`ROUTER_CIDR` for that path, and verify that the OpenShell Gateway can reach
+the Keycloak issuer as well.
 
 ## 6. Sign in and verify
 
