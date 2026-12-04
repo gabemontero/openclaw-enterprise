@@ -91,6 +91,13 @@ template; the enrolled source then selects it. See
 [Native Agent with a custom model endpoint](native-custom-endpoint.md) for the
 complete procedure, including the native OpenClaw Harness.
 
+A vLLM endpoint can pass the startup model check and reject grammar-format
+tools in a chat turn. If you see this error, set `tools.exec.host` to `"node"`
+in this Agent's Configuration. This disables Codex's native tool surface and
+routes shell execution through the paired workspace node. For a running Agent,
+stop it and deploy a new revision with the same Harness overrides. Verify an
+actual chat reply.
+
 ## Create the Configuration and Agent
 
 The dedicated Codex Configuration selects `codex/gpt-6-luna` with a fail-closed
@@ -153,7 +160,9 @@ The Configuration keeps the Codex provider at the unreachable
 the Agent admits. Deployment needs exactly one grant for the bundled Codex
 executable to `api.openai.com` port 443.
 
-The Installation fragment already delegates that grant through its top-level
+For a custom endpoint, allow its exact host and HTTPS port in the Installation
+ceiling and in the Agent's policy addition below. The Installation fragment
+delegates the default OpenAI grant through its top-level
 `sandboxNetworkPolicyCeiling` (`codex-model-egress` for the `linux/amd64`
 runtime; add the arm64 `aarch64-unknown-linux-musl` Codex path there on arm64
 nodes). Save the matching addition on the Agent before you deploy it. Policy
@@ -221,10 +230,6 @@ oc -n openclaw-system create rolebinding "oce-runtime-pull-${AGENT_SA#agent-}" \
   --serviceaccount="$GATEWAY_NAMESPACE:$GATEWAY_SA" \
   --dry-run=client -o yaml | oc apply -f -
 ```
-
-After the Agent reports `succeeded`, its Control UI can also be reached
-through the OCC admin launcher; see
-[OCC admin launcher](native-admin.md).
 
 ## Deploy and verify
 
@@ -294,10 +299,44 @@ oc -n "$TENANT_NAMESPACE" get secrets -o json |
       select(.data.deviceId != null)] | length == 1'
 ```
 
-Wait for `succeeded`; the `jq` check prints `true`. These results prove
-deployment and pairing, not a model turn. Continue with the
-[Control UI Route](../openshift/README.md#control-ui-route) and complete a real
-model turn.
+Wait for `succeeded` and check that `jq` prints `true` for pairing.
+
+## Grant OCE users access
+
+1. [Enable OCC browser access](native-admin.md) for the Agent.
+2. Follow [Add a person](../../../../docs/guides/topics/iam.md#add-a-person) to
+   create a password account through the API with your human administrator
+   session. Keep the returned `principalId` for the grants. Use an existing
+   account's Principal ID if the person already has one. For
+   [Keycloak sign-in](../../README.md#optional-sign-in-to-occ-with-keycloak),
+   attach their Keycloak identity to the same OCE account.
+3. For **Open chat**, use the Role and binding procedure in **Add a person**
+   with the permissions below. Bind the Role to the person's Principal ID on
+   the target Namespace and separately on the exact Agent (`$AGENT_ID`).
+   Namespace `read` enables discovery. Agent `operate` allows chat with a
+   compatible runtime and also permits operations such as stopping the Agent
+   and writing its workspace files. Review the [permissions reference](../../../../docs/reference/cheatsheets/permissions.md#actions)
+   before granting it.
+
+   ```json
+   {
+     "name": "Operate one Agent",
+     "permissions": [
+       { "action": "read", "resourceKind": "namespace" },
+       { "action": "read", "resourceKind": "agent" },
+       { "action": "operate", "resourceKind": "agent" }
+     ]
+   }
+   ```
+
+   For full native administration, use [Share Agent](../../../../docs/guides/console/agent-sharing.md)
+   on the Agent's **Access** tab. The `agent:administer` grant gives the recipient
+   the **Open Agent UI** action.
+
+4. In a separate browser profile, sign in as the recipient and open the Agent
+   from the Console. Complete a model turn. With a test user whose only grants
+   are the bindings for this Namespace and Agent, confirm that a second Agent
+   with browser access in the same Namespace is unavailable to that user.
 
 ## Size native worker capacity for subagents
 

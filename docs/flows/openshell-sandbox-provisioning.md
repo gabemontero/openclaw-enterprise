@@ -103,9 +103,10 @@ cap manifests at 32 MiB. Network/HTTP 408/429/5xx/618 failures allow eight cance
 60-second attempts starting within 120 seconds. Retries remove partial `0600`
 archives, preserving existing files.
 
-The launcher enables `enable_gateway_service_routing` in the OpenShell chart.
-OCC and the Agent Gateway use this listener for HTTP and WebSocket connections
-to the Harness. OpenShell 0.1.11 disables the listener's service routes by default.
+The launcher and the [OpenShift Gateway values](../../deploy/rhoai/manifests/openshift/openshell-gateway-values.yaml)
+set `enable_gateway_service_routing: true`. The stock Kubernetes chart disables
+this setting. OCC and the Agent Gateway use the resulting HTTP and WebSocket
+routes to the Harness.
 
 `prepareOpenShell`/[installAgentSandbox](../../scripts/ci/openshell.ts) validate cached/pulled native
 manifest/config/CRI identity before apply (`Never`); CRI misses retry. Overrides remain intact.

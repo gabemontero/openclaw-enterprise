@@ -175,7 +175,14 @@ abandoned.
 
 Keep the saved `images.env`, Installation Secret, database Secrets, and signing
 key across releases, and pass the dashboard and mTLS values and post-renderer
-on gateway upgrades. The flow requires `repositoryCredentials.enabled: false`
+on OpenShell gateway upgrades.
+
+For [OCC Keycloak sign-in](README.md#optional-sign-in-to-occ-with-keycloak), keep
+the OIDC and recovery settings in the saved `values.yaml` and keep the referenced
+client Secret. Verify that cluster DNS and routing let replacement API Pods
+reach Keycloak over HTTPS.
+
+The flow requires `repositoryCredentials.enabled: false`
 (the prepared default); enabling it needs a broker digest this profile cannot
 supply. Before the first `apply`, also check the values' external references:
 the release chart mounts `repositoryCredentials.registryConfigMapName`
@@ -193,6 +200,11 @@ verify a model turn. Follow
 An Agent recreated with a new ID also needs its new gateway ServiceAccount
 admitted to the fixed-UID SCC before the first deploy; follow
 [Admit the Agent Gateway](manifests/agents/README.md#admit-the-agent-gateway).
+
+If users access Agents through OCC, verify a model turn with a user who has
+[access to that Agent](manifests/agents/README.md#grant-oce-users-access).
+If OCC uses Keycloak, verify that this user can start a fresh Keycloak session
+and that the recovery administrator can still sign in with a local password.
 The recorded revision drives the retention; the CLI skips it silently when
 the flag value is empty, so deploy every recorded Agent from the file:
 
