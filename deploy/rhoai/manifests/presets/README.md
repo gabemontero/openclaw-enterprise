@@ -34,8 +34,6 @@ export AGENT_NAME='<Agent display name used in the Console>'
 export AGENT_ID="$(deploy/rhoai/bin/occ agent list -o json |
   jq -er --arg name "$AGENT_NAME" '[.[] | select(.name == $name)] |
     if length == 1 then .[0].id else error("expected one matching Agent") end')"
-export CONFIGURATION_ID="$(deploy/rhoai/bin/occ agent get "$AGENT_ID" -o json |
-  jq -r .configurationId)"
 export AGENT_SA="agent-$(printf '%s' "$AGENT_ID" | sha256sum |
   awk '{print substr($1, 1, 12)}')"
 export GATEWAY_SA="gateway-${AGENT_SA#agent-}"
@@ -44,8 +42,7 @@ export GATEWAY_SA="gateway-${AGENT_SA#agent-}"
 Complete
 [Allow the model endpoint](../agents/README.md#allow-the-model-endpoint-for-the-agent),
 [Admit the Agent Gateway](../agents/README.md#admit-the-agent-gateway), and
-[Deploy and verify](../agents/README.md#deploy-and-verify) before use; the
-Control UI Route procedure needs the `CONFIGURATION_ID` derived above. The
+[Deploy and verify](../agents/README.md#deploy-and-verify) before use. The
 new-key path needs `secret:create` and `credential_source:create` on the
 Namespace, and the preset chooser disables new-key entry for a caller denied
 `operate` on any readable Secret. The preset flow offers no Source picker, so
@@ -53,8 +50,7 @@ such a caller cannot use these Presets: follow the manual flow from
 [Register the model credential](../agents/README.md#register-the-model-credential)
 through
 [Create the Configuration and Agent](../agents/README.md#create-the-configuration-and-agent),
-which binds the enrolled Source directly. The Control UI Route procedure the
-deploy steps lead into supports one Route per tenant Namespace.
+which binds the enrolled Source directly.
 Secret-backed bindings are refused before the Agent is saved
 ("Enroll this model credential as a TokenService Source and select it for
 Harness authentication"): the Console's provisioning request, and direct API

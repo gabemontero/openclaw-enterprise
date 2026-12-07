@@ -18,6 +18,8 @@ OpenAI-compatible model endpoint, start with
 For one person's Agents and model credentials, use a
 [dedicated Namespace](dedicated-namespaces.md).
 
+For team access, use the [OCE user onboarding plan](user-onboarding.md).
+
 The OCC Namespace ID and the Kubernetes tenant namespace are different values.
 
 ```bash
@@ -229,10 +231,6 @@ oc -n openclaw-system create rolebinding "oce-runtime-pull-${AGENT_SA#agent-}" \
   --dry-run=client -o yaml | oc apply -f -
 ```
 
-After the Agent reports `succeeded`, its Control UI can also be reached
-through the OCC admin launcher; see
-[OCC admin launcher](native-admin.md).
-
 ## Deploy and verify
 
 ```bash
@@ -301,10 +299,9 @@ oc -n "$TENANT_NAMESPACE" get secrets -o json |
       select(.data.deviceId != null)] | length == 1'
 ```
 
-Wait for `succeeded`; the `jq` check prints `true`. These results prove
-deployment and pairing, not a model turn. Continue with the
-[Control UI Route](../openshift/README.md#control-ui-route) and complete a real
-model turn.
+Wait for `succeeded` and confirm the `jq` check prints `true`. Then
+[enable OCC browser access](native-admin.md), grant the user access in
+[OCE IAM](user-onboarding.md), and complete a model turn from the Agent's OCC page.
 
 ## Size native worker capacity for subagents
 

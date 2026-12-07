@@ -1,9 +1,10 @@
 # OpenShell dashboard and Keycloak
 
 Add an authenticated OpenShell dashboard to the OpenShift deployment. The
-dashboard runs in `openshell-system`; Keycloak and its operator run in
-`openshell-auth`. Keycloak is used only by this dashboard: OCC sign-in and the
-Agents' OpenShift OAuth login stay separate.
+dashboard runs in `openshell-system`. Keycloak and its operator run in
+`openshell-auth`. You can also use this Keycloak deployment for
+[OCC sign-in](../../README.md#optional-sign-in-to-occ-with-keycloak) with a
+dedicated client. Grant Agent access through OCE IAM.
 
 Start after OCC, OpenShell, and the PostgreSQL cluster are working. Use a
 cluster-admin login and keep existing database credentials, PVCs, and OpenShell
