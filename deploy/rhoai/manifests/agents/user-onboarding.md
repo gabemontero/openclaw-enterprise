@@ -121,12 +121,8 @@ those endpoints and apply the [tenant RoleBindings](../../README.md#5-grant-tena
 API and worker ServiceAccounts. A person needs OpenShift access when their job
 includes managing cluster resources.
 
-For the pilot, follow [Deploy native admin UI access](../../../../docs/guides/deploy/native-admin.md)
-to enable Agent browser access, route Agent hosts to the OCC API, and opt the
-Agent into browser access. Verify the installed controller and Gateway support
-delegated chat and admin profiles. The [direct Control UI Route](../openshift/README.md#control-ui-route)
-uses OpenShift OAuth and requires its OpenShift user grant. The separate
-team-claw OAuth2 Proxy path uses Keycloak directly. Each ingress has its own
-admission policy. Verify the OCC route with both tiers before retiring a
-separate ingress. Keep the OpenShell dashboard's login and role assignments
-separate from OCC Agent grants.
+For the pilot, follow [Enable OCC browser access](native-admin.md) to publish
+Agent HTTPS endpoints through the OCC API and enable browser access on the
+Agent. Verify delegated chat and administration from the Agent's OCC page.
+Keep the OpenShell dashboard's login and role assignments separate from OCC
+Agent grants.

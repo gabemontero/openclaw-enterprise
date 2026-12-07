@@ -1,9 +1,8 @@
 # OCE deployment on OpenShift
 
 Deployment assets for running OpenClaw Enterprise (OCE) and its OpenClaw
-Control Plane (OCC) on Red Hat OpenShift, including the OpenShell gateway, the
-OpenShell dashboard, an authenticated Control UI Route, and Keycloak-backed
-team-claw identities for Codex Agents.
+Control Plane (OCC) on Red Hat OpenShift. The profile includes the OpenShell
+gateway, optional dashboard, and Agent browser access through OCC.
 
 These assets are opinionated for OpenShift. The OCE Helm chart, CLI, database
 migrations, and upgrade workflow remain the supported installation path; this
@@ -46,11 +45,11 @@ oc whoami --show-server
 | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `manifests/openshift/`    | Kustomize base stages and `test` overlay: operators, PostgreSQL, admission, OpenShell, control plane, routing. |
 | `manifests/dashboard/`    | Keycloak, dashboard and gateway OIDC values, and dashboard network access.                                     |
-| `manifests/native-admin/` | OCC admin launcher certificate, issuer, ingress, and network policy.                                           |
+| `manifests/native-admin/` | OCC Agent browser certificate, issuer, ingress, and network policy.                                            |
 | `manifests/widgets/`      | Dashboard widget preview Route and certificate.                                                                |
 | `manifests/agents/`       | Agent deployment procedure.                                                                                    |
 | `manifests/presets/`      | Installation-wide team Agent Presets and their API, worker, and Job mount patches.                             |
-| `scripts/`                | Build, prepare, resolve, validate, and team-login helpers; see [SCRIPTS.md](SCRIPTS.md).                       |
+| `scripts/`                | Build, prepare, resolve, and validate helpers; see [SCRIPTS.md](SCRIPTS.md).                                   |
 | `tests/`                  | Offline tests for the scripts.                                                                                 |
 
 The Kustomize stages are documented in
@@ -424,89 +423,34 @@ The default Namespace must report `ready`. Sign in to
 `https://$OCC_CONSOLE_HOST/console/login` with `OCC_ADMIN_EMAIL` and the
 password in `$OCC_INPUT_DIRECTORY/initial-admin-password`.
 
-### 7. Deploy the first Agent and the Control UI
+<a id="7-deploy-the-first-agent-and-the-control-ui"></a>
 
-Enable private Envoy routing before creating an Agent. Follow
-[Enable private Agent routing](manifests/openshift/README.md#enable-private-agent-routing).
+### 7. Deploy the first Agent and grant access
 
-Deploy one dedicated Codex Agent as described in
-[manifests/agents/README.md](manifests/agents/README.md). It selects the tenant,
-attaches it to the Gateway, enrolls the model Source, creates the Configuration
-and Agent, saves its model network policy, admits the Gateway SCC, and verifies
-the deployment.
-
-After the Agent reports `succeeded`, add its authenticated Control UI Route:
-[Control UI Route](manifests/openshift/README.md#control-ui-route). Apply the
-OAuth proxy, grant access to the intended OpenShift user, add the Route origin
-to the Configuration, redeploy the Agent, and complete a real model turn.
+[Enable private Agent routing](manifests/openshift/README.md#enable-private-agent-routing)
+and [deploy the first Agent](manifests/agents/README.md). Enable
+[OCC browser access](manifests/agents/native-admin.md), grant the user access
+through [OCE IAM](manifests/agents/user-onboarding.md), and verify a model turn
+from the Agent's OCC page.
 
 ## Optional: OpenShell dashboard and Keycloak
 
-The dashboard adds a separate Keycloak login for inspecting the OpenShell
-gateway; OCC and Agent sign-in stay unchanged. Follow
-[manifests/dashboard/README.md](manifests/dashboard/README.md) after OCC,
-OpenShell, and PostgreSQL work.
+Follow [OpenShell dashboard setup](manifests/dashboard/README.md) to enable
+dashboard sign-in. Dashboard access has its own client and roles.
 
-## Optional: team-claw Keycloak login
+<a id="optional-team-claw-keycloak-login"></a>
 
-Run one Codex Agent with individual human profiles and a shared workspace. The
-helpers create local Keycloak accounts, an OIDC client, a membership group, and
-an OAuth2 Proxy Deployment in the Agent's gateway Namespace. They require an
-OCE release with explicit human Gateway identities; verify the release first.
+## Optional: Sign in to OCC with Keycloak
 
-Set the Agent identifiers and private paths:
-
-```bash
-export OCC_NAMESPACE='<OCC Namespace ID>'
-export AGENT_ID='<Agent ID>'
-export CONFIGURATION_ID='<Configuration ID>'
-export GATEWAY_NAMESPACE='<tenant Kubernetes namespace>'
-export GATEWAY_SERVICE='<gateway Service name>'
-export KEYCLOAK_URL='https://<keycloak-host>'
-export KEYCLOAK_REALM='team-claw'
-# REQUIRED for an existing realm; use values that do not exist there yet.
-export KEYCLOAK_CLIENT_ID='team-claw-browser'
-export KEYCLOAK_GROUP_NAME='team-claw-members'
-export TEAM_CLAW_HOST='<new login hostname>'
-export TEAM_LOGIN_DIRECTORY="$HOME/.local/state/openclaw-enterprise/team-login"
-install -d -m 700 "$TEAM_LOGIN_DIRECTORY"
-printf '%s\n' '["alice", "bob"]' > "$TEAM_LOGIN_DIRECTORY/users.json"
-printf '%s\n' '["alice"]' > "$TEAM_LOGIN_DIRECTORY/administrators.json"
-export TEAM_USERS_FILE="$TEAM_LOGIN_DIRECTORY/users.json"
-export TEAM_ADMIN_USERS_FILE="$TEAM_LOGIN_DIRECTORY/administrators.json"
-```
-
-Create a new realm with `deploy/rhoai/scripts/create-team-login-realm`. To reuse
-an existing realm, run `deploy/rhoai/scripts/prepare-team-login-users`, point
-`TEAM_USERS_FILE` at the generated `normalized-users.json`, use those names in
-`TEAM_ADMIN_USERS_FILE`, then run `deploy/rhoai/scripts/add-agent-keycloak-client`;
-this normalizes usernames before the client validates administrator membership.
-Each new account gets a temporary password in `initial-passwords.json`; give it
-to its owner and delete the file.
-
-Then prepare and deploy the proxy:
-
-```bash
-deploy/rhoai/bin/occ configuration get "$CONFIGURATION_ID" -o json \
-  > "$TEAM_LOGIN_DIRECTORY/current-configuration.json"
-export CONFIGURATION_FILE="$TEAM_LOGIN_DIRECTORY/current-configuration.json"
-deploy/rhoai/scripts/prepare-team-login
-deploy/rhoai/scripts/configure-team-login-scopes
-oc apply --dry-run=server -f "$TEAM_LOGIN_DIRECTORY/proxy-manifests-private.json"
-oc apply -f "$TEAM_LOGIN_DIRECTORY/proxy-manifests-private.json"
-```
-
-Deploy the updated Configuration without `gateway.roles`, require deployment
-status `succeeded`, then verify two different human logins. Remove the Agent's
-previous shared-admin OAuth proxy only after the new proxy works; it bypasses
-the per-person identity grants.
+Use a [dedicated OCE OIDC client](../../docs/guides/deploy/oidc-keycloak.md#create-the-oce-client)
+and [configure OCC's sign-in settings](../../docs/guides/deploy/oidc-sign-in.md#configure-the-chart).
+[Activate external sign-in](../../docs/guides/deploy/production-installation.md#enable-external-browser-sign-in)
+and verify the password recovery account. [Attach each user's Keycloak subject](../../docs/guides/deploy/oidc-sign-in.md#attach-and-detach)
+to their OCC account. Use the [onboarding plan](manifests/agents/user-onboarding.md)
+for grant selection and verification.
 
 ## Other profiles
 
-- **OCC admin launcher**: keep `agentNativeAdmin` disabled during bootstrap; after
-  private routing is ready, follow
-  [OCC admin launcher](manifests/agents/native-admin.md) to enable it in the
-  Helm values and publish each Agent's admin endpoint.
 - **OpenShell mTLS**: follow
   [openshell-mtls](manifests/openshift/openshell-mtls/README.md) to require
   client certificates, mount OCE's certificate, and keep the post-renderer on
@@ -534,6 +478,7 @@ the per-person identity grants.
   `envoy-controller-scc-rbac.yaml`. Channel-enabled Agents need the managed
   workspace mode this profile installs; the retired operator workspace mode
   failed channel egress preparation.
+
 - **Widgets**: `scripts/prepare-widget-preview` prepares the preview inputs;
   apply `manifests/widgets/` for the public Route and its certificate. The Route
   reaches the Envoy sandbox listener, so Compute's method and header filters
@@ -585,7 +530,7 @@ or the chart's agent-sandbox preflight fails on the missing CRD.
   `$OCC_INPUT_DIRECTORY/control-plane-kube-api-egress.yaml`, and the
   Installation Secret. A stale router snapshot surfaces as API 403 responses
   with `Production admission requires a direct request or forwarded headers
-  from a configured trusted proxy`; run the refresh and reapply the values.
+from a configured trusted proxy`; run the refresh and reapply the values.
 - The widget preview certificate is a wildcard for the whole apps domain; trust
   its private CA only on clients that use previews.
 - The cert-manager and PostgreSQL operator subscriptions approve channel
