@@ -72,6 +72,6 @@ and native access is `available`. If OCC refuses replacement of an active
 revision, [stop the Agent](../../../../docs/guides/console/agent-details.md#stop-and-resume),
 wait for `stopped` with no active revision, and deploy again.
 
-[Grant access in OCE IAM](user-onboarding.md). Verify one model turn after a
-teammate signs in to OCC and selects **Open chat**. For an Agent maintainer,
-verify the **Open Agent UI** action.
+[Grant access in OCE IAM](user-onboarding.md). A chat-only teammate selects
+**Open chat**. Shared Agent teammates and creators with native administration
+select **Open Agent UI**. Verify one model turn for each access tier you grant.

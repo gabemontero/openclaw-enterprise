@@ -8,12 +8,14 @@ intend to deploy.
 
 ## Choose the person's access
 
-| Access                     | Grants                                                                                                                              | What the person can do                                                                                                         |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Agent viewer               | Exact `namespace:read` and exact `agent:read`.                                                                                      | Find and inspect one Agent in OCC.                                                                                             |
-| Teammate                   | Exact `namespace:read` and exact Agent `read` and `operate`.                                                                        | Open chat as a personal Control UI profile and create or participate in sessions allowed by the Gateway.                       |
-| Agent maintainer           | Teammate grants plus exact Agent `administer`, `update`, `deploy`, and `manage_policy`. Add the resource grants below.              | Open the native admin UI, edit and deploy the Agent's OCE Configuration, and manage its permitted OpenShell network additions. |
-| Installation administrator | A named human account with `installation:read` and `installation:administer`. Add resource grants according to the person's duties. | Provision accounts and administer the Installation. Add Namespace and target access for delegated IAM administration.          |
+| Access                     | Grants                                                                                                                            | What the person can do                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Agent viewer               | Exact `namespace:read` and `agent:read`.                                                                                          | Find and inspect one Agent in OCC.                                                                                    |
+| Chat-only teammate         | Exact `namespace:read` and exact Agent `read` and `operate`.                                                                      | Use **Open chat** with a personal Control UI profile.                                                                 |
+| Shared Agent teammate      | Chat-only grants plus `agent:administer` on the shared Agent.                                                                     | Use **Open Agent UI** to manage its native Gateway, including shared automations.                                     |
+| Agent creator              | The configured Owner Role, with `agent:read`, `agent:operate`, and `agent:administer` on the new Agent.                           | Use **Open Agent UI** on the Agent they created.                                                                      |
+| Agent maintainer           | Shared Agent teammate grants plus exact Agent `update`, `deploy`, and `manage_policy`. Add the resource grants below.             | Edit and deploy the Agent's OCE Configuration and manage its permitted OpenShell network additions.                   |
+| Installation administrator | Named human account with `installation:read` and `installation:administer`. Add resource grants according to the person's duties. | Provision accounts and administer the Installation. Add Namespace and target access for delegated IAM administration. |
 
 Keep a binding to the exact Namespace for discovery and a separate binding to
 the exact Agent. Namespace `read` does not grant access to its Agents. Use the
@@ -42,6 +44,48 @@ chat scope limits the Gateway connection. People using a shared Agent can use
 its tools and workspace through the Agent. See
 [native scope and profiles](../../../../docs/reference/agent-native-admin.md#native-authority-and-drift)
 and the [permission reference](../../../../docs/reference/cheatsheets/permissions.md#actions).
+
+### Give teammates native administration of a shared Agent
+
+For a team that shares responsibility for one Agent, grant each named member
+`agent:administer` on that Agent. In OCC, an Installation administrator can
+use [**Access → Share Agent**](../../../../docs/guides/console/agent-sharing.md)
+with each member's Principal ID. This creates the exact Namespace discovery
+and Agent read and admin bindings. Keep the member's existing `agent:operate`
+binding for OCC operating actions. Use the IAM grant procedure above to add
+it if needed.
+
+The teammate signs in to OCC and selects **Open Agent UI**. OCC delegates
+`operator.admin` for the shared Agent's Gateway. The grant includes its
+conversations, native settings, tools, accessible credentials, and shared
+automations. Keep [Gateway managed mode](../../../../docs/reference/agents/gateway-managed-mode.md)
+enabled to restrict native configuration changes. OCC Configuration,
+deployment, sandbox policy, and Installation administration each require
+separate permissions.
+
+### Give creators native administration of their Agents
+
+Use [the Agent creation grants](../../../../docs/guides/topics/iam.md#let-people-create-agents)
+to let people create Agents in the intended Namespace. In `installation.yaml`,
+set `iam.ownerRole` to the configured Owner Role. Include `agent:read`,
+`agent:operate`, and `agent:administer` in that Role and preserve the other
+permissions creators need on their resources. The
+[IAM configuration example](../../../../docs/reference/authorization/default-users.md#installation-iam-configuration)
+defines an `owner` Role with these permissions.
+
+[Roll out the startup configuration](../../../../docs/guides/deploy/production-installation-changes.md)
+to the API and worker. When a person creates an Agent, OCC binds the Owner
+Role to that person on the exact Agent. After deployment, the creator can
+select **Open Agent UI**. Give the creator `namespace:read` for discovery and
+[enable browser access](native-admin.md) on the Agent.
+
+For per-Agent administration, use an administrator-created Namespace and keep
+`agent:administer` out of any Namespace-wide creator Group bindings. OCC applies
+the Owner Role across a Namespace when a person creates that Namespace. Before
+changing an existing Role, check its current bindings because OCC updates the
+permissions for all of them. For an existing Agent whose owner lacks the grant,
+use **Share Agent** on that Agent. See
+[creator binding scopes](../../../../docs/reference/authorization/default-users.md#creators-own-what-they-create).
 
 ### Give a maintainer control of one Agent
 
@@ -97,14 +141,15 @@ See [policy authority and admission](../../../../docs/reference/sandbox-policies
    their duties require. Keep the designated local recovery account in a
    restricted credential vault for recovery and verify it before switching to
    `auth.passwordSignIn: recovery-only`.
-3. Verify grants with a fresh sign-in by the recipient. A teammate can chat and
-   has read-only Configuration and policy access at most. A maintainer can save
-   and deploy the dedicated Configuration, apply an approved network addition,
-   and sees a ceiling refusal for a rule outside the approved scope. Use a
-   disposable Agent for these writes. Test both accounts against a second Agent
-   outside their grants. Check the named
-   administrator can perform their assigned operations and use the audit log
-   to confirm the expected identity.
+3. Verify grants after each recipient signs in again. Check that a chat-only
+   teammate sees **Open chat** and that shared Agent teammates and creators see
+   **Open Agent UI** on the intended Agent. On a disposable shared Agent, have
+   two teammates verify that both can manage the same automation. Check a
+   second Agent outside their grants. Verify that a maintainer can save and
+   deploy the dedicated Configuration, apply an approved network addition, and
+   gets a refusal for a rule outside the approved scope. Check that the named
+   administrator can perform the assigned operations and confirm the expected
+   identity in the audit log.
 4. For an Agent reassignment, remove the recorded bindings and check other
    direct and Group grants. For offboarding, [disable the OCC account](../../../../docs/guides/topics/iam.md#remove-a-person),
    remove its identity-provider access and revoke any separately issued service
