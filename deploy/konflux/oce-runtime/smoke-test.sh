@@ -58,6 +58,7 @@ assert_ok "OPENAI_CODEX_VERSION is set" test -n "$CODEX_VERSION"
 assert_ok "codex --version matches OPENAI_CODEX_VERSION" \
     grep -qxF "codex-cli ${CODEX_VERSION}" <<< "$CODEX_OUTPUT"
 assert_ok "Codex plugin is bundled" podman run --rm "$IMAGE" test -f /app/dist/extensions/codex/openclaw.plugin.json
+assert_ok "Diagnostics OpenTelemetry plugin is bundled" podman run --rm "$IMAGE" test -f /app/dist/extensions/diagnostics-otel/openclaw.plugin.json
 assert_ok "Slack plugin is bundled" podman run --rm "$IMAGE" test -f /app/dist/extensions/slack/openclaw.plugin.json
 assert_ok "ws resolves from /app" podman run --rm "$IMAGE" \
     node -e 'if (typeof require("ws") !== "function") process.exit(1)'
