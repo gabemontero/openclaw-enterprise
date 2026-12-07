@@ -65,8 +65,10 @@ separate permissions.
 
 ### Give creators native administration of their Agents
 
-Use [the Agent creation grants](../../../../docs/guides/topics/iam.md#let-people-create-agents)
-to let people create Agents in the intended Namespace. In `installation.yaml`,
+For OpenShift, start with [a dedicated Namespace](dedicated-namespaces.md#create-a-namespace-for-a-new-occ-account).
+An Installation administrator sets up the Namespace and grants. The person
+creates Agents under their own non-administrator account.
+In `installation.yaml`,
 set `iam.ownerRole` to the configured Owner Role. Include `agent:read`,
 `agent:operate`, and `agent:administer` in that Role and preserve the other
 permissions creators need on their resources. The
@@ -79,13 +81,15 @@ Role to that person on the exact Agent. After deployment, the creator can
 select **Open Agent UI**. Give the creator `namespace:read` for discovery and
 [enable browser access](native-admin.md) on the Agent.
 
-For per-Agent administration, use an administrator-created Namespace and keep
-`agent:administer` out of any Namespace-wide creator Group bindings. OCC applies
-the Owner Role across a Namespace when a person creates that Namespace. Before
-changing an existing Role, check its current bindings because OCC updates the
-permissions for all of them. For an existing Agent whose owner lacks the grant,
-use **Share Agent** on that Agent. See
-[creator binding scopes](../../../../docs/reference/authorization/default-users.md#creators-own-what-they-create).
+Keep `agent:administer` out of Namespace-wide creator Group bindings for
+per-Agent access. OCC applies the Owner Role across a Namespace when a person
+creates that Namespace. If users create their own Namespaces and native admin
+must stay scoped to individual Agents, use the
+[per-Agent grants in the self-service workflow](dedicated-namespaces.md#let-existing-users-create-their-own-namespace).
+Before changing an existing Role, check its current bindings because OCC
+updates the permissions for all of them. For an existing Agent whose owner
+lacks the grant, [share that Agent](../../../../docs/guides/console/agent-sharing.md).
+See [creator binding scopes](../../../../docs/reference/authorization/default-users.md#creators-own-what-they-create).
 
 ### Give a maintainer control of one Agent
 
