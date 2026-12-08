@@ -5,6 +5,7 @@ import {
 } from "@openclaw-enterprise/contracts";
 import { admitsRepositoryWorkspace } from "../../sandbox/openshell/repository-workspace.ts";
 import { currentRepositoryRequest } from "../../credential-proxy/openshell/repository-requests.ts";
+import { ManagedOpenShellSandbox } from "../../sandbox/openshell/managed.ts";
 import { runtimeAuditReplayVerifier } from "@openclaw-enterprise/audit";
 import { enabledChannelEntries } from "@openclaw-enterprise/occ";
 import { resolveChannelCallbacks, type ChannelCallback } from "./channel-callbacks.ts";
@@ -19783,6 +19784,15 @@ chmodSync(${JSON.stringify(nodeStatePath)}, 0o700);`;
         if (dedicated) {
           // The worker bytecode cache can outgrow the Gateway's 64 MiB temporary volume.
           variables.push({ name: "NODE_DISABLE_COMPILE_CACHE", value: "1" });
+          // The managed sandbox exposes /tmp (0777, no sticky bit) and /sandbox as
+          // platform-managed writable roots. The Gateway's node-worker workspace
+          // transfer verifies temp-root ancestors, so trust both like the node host.
+          if (this.sandboxDriver instanceof ManagedOpenShellSandbox) {
+            variables.push({
+              name: "OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS",
+              value: JSON.stringify(["/sandbox", "/tmp"]),
+            });
+          }
         }
         if (configuration?.usesGatewayPasswordEnv === true) {
           variables.push(
