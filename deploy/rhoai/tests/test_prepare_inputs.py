@@ -342,13 +342,13 @@ class PrepareInputsTests(unittest.TestCase):
             {"id": "openshell-sandbox", "implementation": "openshell"},
         )
 
-    def test_merged_installation_selects_service_mode(self):
+    def test_merged_installation_selects_managed_mode(self):
         self.prepare()
         self.merge_fragment()
         configuration = self.installation()["drivers"]["sandbox"]["configuration"]
-        # OpenShell owns the workspace in service mode. The schema requires the
+        # OpenShell owns the workspace in managed mode. The schema requires the
         # gateway key, and the loader refuses any operator key beside it.
-        self.assertEqual(configuration["integrationMode"], "service")
+        self.assertNotIn("integrationMode", configuration)
         self.assertEqual(configuration["gateway"], {})
         self.assertEqual(
             configuration["kubernetes"]["sandboxDataMount"],
