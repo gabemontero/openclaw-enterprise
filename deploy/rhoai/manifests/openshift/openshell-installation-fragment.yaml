@@ -23,7 +23,6 @@ drivers:
   sandbox:
     id: openshell-sandbox
     configuration:
-      integrationMode: service
       gateway: {}
       kubernetes:
         serviceAccount:
