@@ -135,19 +135,19 @@ oc -n agent-sandbox-system rollout status \
 # "openshell" from 0.1.9 on (it was "helm-chart" before). Fetch the source
 # archive by its immutable commit, not the movable tag, and verify the
 # recorded checksum like every other downloaded artifact.
-export OPENSHELL_CHART_COMMIT=199442b7f89e2aed9ea6a2a636d46c061e77966e
-rm -f "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.10.tgz"
+export OPENSHELL_CHART_COMMIT=c1f9051ee4cd026dde789db72a2da843db7f58f9
+rm -f "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.11.tgz"
 curl -fL "https://github.com/opendatahub-io/openshell/archive/${OPENSHELL_CHART_COMMIT}.tar.gz" \
   -o "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" &&
   printf '%s  %s\n' \
-    a65a9e8c8cacc8e4f6354e6c108cd7ce6944bd1dc77c43fb8b3b259e93bca506 \
+    92374b0a0c6bfbe05b9ccda2313fd346925c99873841be7a9753fc2a67674c01 \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" |
     sha256sum -c &&
   tar -xzf "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" \
     -C "$OCC_INPUT_DIRECTORY" "openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell" &&
-  sed -i 's/^version: 0.0.0/version: 0.1.10/; s/^appVersion: "0.0.0"/appVersion: "0.1.10"/' \
+  sed -i 's/^version: 0.0.0/version: 0.1.11/; s/^appVersion: "0.0.0"/appVersion: "0.1.11"/' \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell/Chart.yaml" &&
-  yq -e '.version == "0.1.10" and .appVersion == "0.1.10"' \
+  yq -e '.version == "0.1.11" and .appVersion == "0.1.11"' \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell/Chart.yaml" &&
   helm package "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell" \
     --destination "$OCC_INPUT_DIRECTORY/openshell-charts"
@@ -156,7 +156,7 @@ oc create namespace openshell-system --dry-run=client -o yaml | oc apply -f -
 oc apply -f deploy/rhoai/manifests/openshift/base/openshell/openshell-gateway-network-policy.yaml
 oc apply -f deploy/rhoai/manifests/openshift/base/openshell/control-plane-openshell-egress.yaml
 helm upgrade --install openshell-gateway \
-  "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.10.tgz" \
+  "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.11.tgz" \
   --namespace openshell-system \
   -f deploy/rhoai/manifests/openshift/openshell-gateway-values.yaml \
   --wait --timeout 7m

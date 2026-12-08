@@ -61,6 +61,12 @@ drivers:
   token_service:
     id: occ
     configuration: {}
+  # Required for Agent deploys: the OpenShell credential-delivery pair that
+  # stages model credentials inside the Sandbox. Shared registration with the
+  # Sandbox Driver; see docs/reference/drivers/selection.md#select-a-credential-proxy.
+  credential_proxy:
+    id: openshell-sandbox
+    implementation: openshell
 # Delegates the Agent-side model-egress addition the agents flow saves per Agent.
 # The bundled Codex executable is architecture-specific; add the aarch64 path on arm64.
 sandboxNetworkPolicyCeiling:
