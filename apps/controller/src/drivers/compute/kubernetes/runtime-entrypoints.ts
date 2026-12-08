@@ -6242,7 +6242,7 @@ function nativeWorkerEntrypoint(managedOpenShell: boolean): string {
   // The managed volume root is the only writable ancestor the node may trust.
   const nodeStorageEnvironment = managedOpenShell
     ? `
-  OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS: '["/sandbox"]',`
+  OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS: '["/sandbox","/tmp"]',`
     : "";
   return String.raw`
 const { join } = require("node:path");
