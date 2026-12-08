@@ -201,7 +201,10 @@ class PrepareInputsTests(unittest.TestCase):
         # defines no driver block beyond the production set; the release
         # loader refuses a reintroduced selection, so drift also fails at
         # load time. Assert the exact key set instead of naming the retired
-        # term, which must stay out of deploy/rhoai entirely.
+        # term, which must stay out of deploy/rhoai entirely. The credential
+        # proxy selection is required for Agent deploys on the current
+        # controller (upstream #8136): without it, every deploy fails with
+        # 409 "no qualified staged credential enforcement".
         self.assertEqual(
             set(installation["drivers"]),
             {
@@ -212,6 +215,7 @@ class PrepareInputsTests(unittest.TestCase):
                 "secret",
                 "sandbox",
                 "token_service",
+                "credential_proxy",
             },
         )
         token_service = installation["drivers"]["token_service"]
@@ -322,15 +326,21 @@ class PrepareInputsTests(unittest.TestCase):
         )
         self.assertIn(binary, approved)
 
-    def test_merged_installation_carries_no_credential_proxy(self):
+    def test_merged_installation_selects_the_credential_proxy(self):
         self.prepare()
         self.merge_fragment()
-        # The plaintext HTTP token service replaces the credential proxy; a
-        # reintroduced driver selection is refused by the release loader.
-        for name in ["values", "installation"]:
-            self.assertNotIn(
-                "credential_proxy", (self.inputs / f"{name}.yaml").read_text()
-            )
+        # The current controller requires the OpenShell credential-delivery
+        # pair for Agent deploys (upstream #8136); without the selection,
+        # every deploy fails with 409 "no qualified staged credential
+        # enforcement". The shared registration reuses the Sandbox Driver ID.
+        self.assertNotIn(
+            "credential_proxy", (self.inputs / "values.yaml").read_text()
+        )
+        installation = self.installation()
+        self.assertEqual(
+            installation["drivers"]["credential_proxy"],
+            {"id": "openshell-sandbox", "implementation": "openshell"},
+        )
 
     def test_merged_installation_selects_service_mode(self):
         self.prepare()
