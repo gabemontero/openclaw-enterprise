@@ -43,6 +43,10 @@ const appliedPatches: readonly AppliedPatch[] = [
     sha256: "c688852ebcf1941452bfcb43ea07b307c4b9e464da444c3d02f4777523eff602",
   },
   {
+    file: "openclaw-landlock-openssl-paths.patch",
+    sha256: "531cec698ef8909e751c0825e0eba15806aed13b5f8cb6ae7b6ea53364a8842c",
+  },
+  {
     file: "openclaw-node-setup-renewal.patch",
     sha256: "f74c60e4fb562e5528fad7fed32a77d26639dbfed4ab97f5d115bc0a822764b1",
   },

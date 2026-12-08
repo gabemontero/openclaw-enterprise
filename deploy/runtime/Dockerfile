@@ -156,6 +156,15 @@ RUN echo 'a2f5fcb96f56a58c5e39d44d3597640d3d0780746ab3ddcb66762630851806d7  /tmp
 COPY deploy/runtime/stock-codex-0.164.0-dependency-pin.patch /tmp/stock-codex-0.164.0-dependency-pin.patch
 RUN echo 'c688852ebcf1941452bfcb43ea07b307c4b9e464da444c3d02f4777523eff602  /tmp/stock-codex-0.164.0-dependency-pin.patch' | sha256sum --check --strict \
     && git apply /tmp/stock-codex-0.164.0-dependency-pin.patch
+# TODO(workaround for openclaw/openclaw#215272): the pinned OpenClaw node-worker
+# Landlock allowlist omits the RHEL OpenSSL paths, so every session turn dies at
+# OpenSSL init (exit 13, EACCES on /etc/pki/tls/openssl.cnf) on Red Hat-family
+# runtimes. This carries the upstream fix (openclaw/openclaw#215284) until the
+# OpenClaw pin reaches a commit that contains it; remove this patch with the pin
+# bump that carries the other bridge patches to the same commit.
+COPY deploy/runtime/openclaw-landlock-openssl-paths.patch /tmp/openclaw-landlock-openssl-paths.patch
+RUN echo '531cec698ef8909e751c0825e0eba15806aed13b5f8cb6ae7b6ea53364a8842c  /tmp/openclaw-landlock-openssl-paths.patch' | sha256sum --check --strict \
+    && git apply /tmp/openclaw-landlock-openssl-paths.patch
 COPY scripts/build-runtime-assets.ts /tmp/build-runtime-assets.ts
 RUN node /tmp/build-runtime-assets.ts inputs /source /inputs \
     && rm /tmp/build-runtime-assets.ts /tmp/lib/openclaw-source.ts
