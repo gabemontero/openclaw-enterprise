@@ -162,7 +162,7 @@ const GATEWAY_LOCAL_CODEX_DYNAMIC_TOOLS = [
 
 // Reviewed core, automation and Codex adapter enforcement. Update together
 // with the runtime source pin and archive provenance.
-export const GATEWAY_TOOL_POLICY_SOURCE_COMMIT = "67f29364a94a82f93ca37e28f7e2d980ae05205a";
+export const GATEWAY_TOOL_POLICY_SOURCE_COMMIT = "94979f0583f70c774148c767c554c980966621bc";
 
 type SettingError = (setting: string, requirement: string) => Error;
 
