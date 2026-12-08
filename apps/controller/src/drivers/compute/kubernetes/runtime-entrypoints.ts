@@ -6183,7 +6183,8 @@ function nativeWorkerEntrypoint(managedOpenShell: boolean): string {
   // The managed volume root is the only writable ancestor the node may trust.
   const nodeStorageEnvironment = managedOpenShell
     ? `
-  OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS: '["/sandbox","/tmp"]',`
+  OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS: '["/sandbox","/tmp"]',
+  OPENCLAW_INTERNAL_WORKER_TMPDIR: "/opt/oce/managed/private/tmp",`
     : "";
   return String.raw`
 const { join } = require("node:path");
@@ -6370,6 +6371,13 @@ writeFileSync(workerConfigPath, JSON.stringify({
 }), { mode: 0o600 });
 delete process.env.OPENCLAW_NATIVE_INFERENCE_CONFIG;
 delete process.env.OPENCLAW_HARNESS_PROBE_CONFIG;
+${
+  // The managed sandbox /tmp (0777) and /sandbox (fsGroup-writable) both fail
+  // OpenClaw's temp-ancestor guard, so give the node host a private root.
+  managedOpenShell
+    ? `mkdirSync("/opt/oce/managed/private/tmp", { recursive: true, mode: 0o700 });`
+    : ""
+}
 const nodeEnv = {
   ...process.env,${nodeStorageEnvironment}
   XDG_CACHE_HOME: "/tmp",
