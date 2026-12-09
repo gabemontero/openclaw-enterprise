@@ -56,11 +56,20 @@ export const rhdhCredentialPolicy = {
     source: CredentialSource,
     template?: ConnectionTemplateVersion,
   ): boolean {
+    if (
+      source.ownerCapability !== "token_service" ||
+      source.state !== "ready" ||
+      source.type !== "static"
+    ) {
+      return false;
+    }
+    // EXPERIMENT (2026-12-09): accept an untemplated static source to isolate
+    // whether the Template binding triggers the OpenShell credential
+    // activation loop. Revert with the experiment branch.
+    if (source.connectionTemplateId === undefined) {
+      return true;
+    }
     return (
-      source.ownerCapability === "token_service" &&
-      source.state === "ready" &&
-      source.type === "static" &&
-      source.connectionTemplateId !== undefined &&
       template !== undefined &&
       template.templateId === source.connectionTemplateId &&
       template.mode === "static" &&
