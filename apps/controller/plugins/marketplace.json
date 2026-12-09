@@ -4,6 +4,7 @@
   "plugins": [
     { "name": "oce-google-workspace", "source": "./oce-google-workspace" },
     { "name": "oce-slack", "source": "./oce-slack" },
-    { "name": "oce-microsoft-graph", "source": "./oce-microsoft-graph" }
+    { "name": "oce-microsoft-graph", "source": "./oce-microsoft-graph" },
+    { "name": "oce-rhdh", "source": "./oce-rhdh" }
   ]
 }

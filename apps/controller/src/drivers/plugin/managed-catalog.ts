@@ -29,6 +29,7 @@ import { ConfigurationHarnessError, matchesPluginTemplate } from "@openclaw-ente
 import { asRecord, isNonEmptyString } from "@openclaw-enterprise/utils";
 import { exactDnsName } from "../credential-source-endpoint.ts";
 import { googleWorkspaceCredentialPolicy } from "./google-workspace/credential-policy.ts";
+import { rhdhCredentialPolicy } from "./rhdh/credential-policy.ts";
 import { Type } from "typebox";
 import { Check } from "typebox/value";
 
@@ -149,7 +150,7 @@ function loadManagedSkill(install: ReturnType<typeof loadManagedInstall>) {
 }
 
 // Each reviewed operation map owns its executable's routes, including public discovery.
-const operationPolicies = [googleWorkspaceCredentialPolicy];
+const operationPolicies = [googleWorkspaceCredentialPolicy, rhdhCredentialPolicy];
 
 function loadExecutable(install: ReturnType<typeof loadManagedSkill>) {
   const { release } = install;

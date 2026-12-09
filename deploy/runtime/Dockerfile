@@ -495,6 +495,23 @@ RUN --mount=type=secret,id=build-ca,required=false \
     mkdir -p /usr/local/lib/oce/plugins/google/bin; \
     node /tmp/install-gog.mts /usr/local/lib/oce/plugins/google "linux-${TARGETARCH:-amd64}" /usr/local/lib/oce/plugins/google/bin /tmp/download-pinned.sh
 
+# oce-rhdh ships in-repo bash CLIs; verify the release digests at build time.
+COPY apps/controller/plugins/oce-rhdh/skills/ /usr/local/lib/oce/plugins/rhdh/skills/
+COPY apps/controller/plugins/oce-rhdh/ai.openclaw.oce/release.json /usr/local/lib/oce/plugins/rhdh/release.json
+COPY apps/controller/plugins/oce-rhdh/bin/ /usr/local/lib/oce/plugins/rhdh/bin/
+RUN set -eu; \
+    chmod 0755 /usr/local/lib/oce/plugins/rhdh/bin/rhdh /usr/local/lib/oce/plugins/rhdh/bin/rhdh-catalog /usr/local/lib/oce/plugins/rhdh/bin/rhdh-publish; \
+    node --input-type=module -e ' \
+      import { createHash } from "node:crypto"; import { readFileSync } from "node:fs"; \
+      const digest = (path) => createHash("sha256").update(readFileSync(path)).digest("hex"); \
+      const release = JSON.parse(readFileSync("/usr/local/lib/oce/plugins/rhdh/release.json", "utf8")); \
+      if (digest("/usr/local/lib/oce/plugins/rhdh/skills/" + release.skill + "/SKILL.md") !== release.skillSha256) throw new Error("oce-rhdh skill digest mismatch"); \
+      if (digest("/usr/local/lib/oce/plugins/rhdh/bin/rhdh") !== release.artifacts["linux-amd64"].binarySha256) throw new Error("oce-rhdh executable digest mismatch"); \
+    '; \
+    bash -n /usr/local/lib/oce/plugins/rhdh/bin/rhdh; \
+    bash -n /usr/local/lib/oce/plugins/rhdh/bin/rhdh-catalog; \
+    bash -n /usr/local/lib/oce/plugins/rhdh/bin/rhdh-publish
+
 COPY apps/controller/plugins/ /usr/local/lib/oce/plugin-catalog/
 COPY deploy/runtime/managed-runtime-audit/ /app/oce-plugins/oce-runtime-audit/
 COPY packages/audit/src/runtime-reference.ts /app/oce-plugins/oce-runtime-audit/
