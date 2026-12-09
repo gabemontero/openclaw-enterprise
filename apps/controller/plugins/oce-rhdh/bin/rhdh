@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# OCE plugin entrypoint generated from JslYoon/openclaw-rhdh-plugin.
+# Dispatches to the repository's rhdh-catalog and rhdh-publish scripts.
+set -euo pipefail
+dir="$(cd "$(dirname "$0")" && pwd)"
+export RHDH_BASE_URL="${RHDH_BASE_URL:-https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com}"
+if [ "${1:-}" = catalog ] && [ -z "${RHDH_TOKEN:-}" ]; then
+  printf 'rhdh: RHDH_TOKEN is not provisioned in this session.\n' >&2
+  printf 'The credential is delivered only to the managed plugin command context.\n' >&2
+  exit 2
+fi
+case "${1:-}" in
+  catalog) shift; exec "$dir/rhdh-catalog" "$@" ;;
+  publish) shift; exec "$dir/rhdh-publish" "$@" ;;
+  *) printf 'Usage: rhdh catalog <get|query|relations> [options]\n       rhdh publish [options]\n' >&2; exit 2 ;;
+esac

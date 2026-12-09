@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oce-rhdh",
+  "version": "1.1.0",
+  "description": "Read the Red Hat Developer Hub software catalog and publish TechDocs through reviewed pull requests.",
+  "author": { "name": "Lucas Yoon" },
+  "repository": "https://github.com/JslYoon/openclaw-rhdh-plugin",
+  "license": "MIT",
+  "extensions": {
+    "ai.openclaw.oce": {
+      "id": "occ-plugin:rhdh",
+      "displayName": "Red Hat Developer Hub",
+      "policyScope": "enablement_only",
+      "release": "./ai.openclaw.oce/release.json"
+    }
+  }
+}

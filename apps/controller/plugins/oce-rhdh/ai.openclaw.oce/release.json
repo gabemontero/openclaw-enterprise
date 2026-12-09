@@ -1,0 +1,35 @@
+{
+  "version": "1.1.0",
+  "release": "1.1.0",
+  "executable": "rhdh",
+  "runtimeDirectory": "/usr/local/lib/oce/plugins/rhdh",
+  "skill": "rhdh",
+  "skillSha256": "0529cc7455b7d8d6a9b7a3bf4a8312bbfbafc3f8824f5b7448d23b938f96c023",
+  "operationsSha256": "0cc4276f1c1bfe59f9ed92d24ae9f7a3213d944d363a57a4306142aa03244dbc",
+  "placement": {
+    "harnessId": "openclaw",
+    "mode": "dedicated",
+    "computeImplementations": ["occ/kubernetes"]
+  },
+  "capabilities": { "gateway": ["skill"], "harness": ["cli"] },
+  "credentials": {
+    "account": {
+      "label": "RHDH backend token",
+      "issuer": "https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com",
+      "tokenEndpoint": "https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com/api/token",
+      "delivery": { "role": "harness", "env": "RHDH_TOKEN", "presentation": "bearer" }
+    }
+  },
+  "artifacts": {
+    "linux-amd64": {
+      "url": "https://raw.githubusercontent.com/JslYoon/openclaw-rhdh-plugin/main/scripts/",
+      "archiveSha256": "f824cb62fd94a8e67949530a488e0ea034e438dccc0c147e37ad18564b203cf7",
+      "binarySha256": "f824cb62fd94a8e67949530a488e0ea034e438dccc0c147e37ad18564b203cf7"
+    },
+    "linux-arm64": {
+      "url": "https://raw.githubusercontent.com/JslYoon/openclaw-rhdh-plugin/main/scripts/",
+      "archiveSha256": "f824cb62fd94a8e67949530a488e0ea034e438dccc0c147e37ad18564b203cf7",
+      "binarySha256": "f824cb62fd94a8e67949530a488e0ea034e438dccc0c147e37ad18564b203cf7"
+    }
+  }
+}
