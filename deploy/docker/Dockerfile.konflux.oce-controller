@@ -116,6 +116,7 @@ cp --parents -R \
     scripts/lib/bootstrap-credentials.ts \
     scripts/auth-maintain.ts \
     scripts/lib/auth-maintain-arguments.ts \
+    scripts/scim-source.mjs \
     deploy/presets \
     scripts/production-healthcheck.ts \
     /app/
