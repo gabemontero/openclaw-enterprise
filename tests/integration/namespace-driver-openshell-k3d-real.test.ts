@@ -53,6 +53,7 @@ const podView = Type.Object({
   metadata: Type.Object({
     name: Type.String(),
     namespace: Type.Optional(Type.String()),
+    deletionTimestamp: Type.Optional(Type.String()),
     labels: Type.Optional(Type.Record(Type.String(), Type.String())),
   }),
   spec: Type.Object({
@@ -113,7 +114,11 @@ test(
       env.OCC_TEST_OPENAI_MODEL,
       "the live Agent proof requires an explicitly selected model",
     );
+    // The provider must outlive the tenant. After Compute removes its namespace,
+    // the next worker pass still has to confirm that the Workspace is gone.
+    const gatewayNamespaceFor = (workspace: string) => `provider-${workspace}`;
     const fixture = createOpenShellKubernetesFixture({
+      gatewayNamespaceFor,
       commandTimeoutMs: 60_000,
       signal: undefined,
       kubeconfigPath: env.OCC_TEST_KUBERNETES_KUBECONFIG,
@@ -383,15 +388,30 @@ test(
     assert.equal(initial[0].status, "provisioning");
     const forwards = new Map<
       string,
-      Promise<{ client: GrpcOpenShellGatewayClient; stop: () => Promise<void> }>
+      Promise<{
+        client: GrpcOpenShellGatewayClient;
+        hasExited: () => boolean;
+        stop: () => Promise<void>;
+      }>
     >();
-    const connected = (namespace: string) => {
+    const connected = async (namespace: string) => {
+      // The later Namespace reconciles while Helm starts the Gateway. kubectl can bind
+      // locally, then exit when the first RPC reaches a Pod that is not listening yet.
+      const cached = forwards.get(namespace);
+      if (cached) {
+        const transport = await cached;
+        if (transport.hasExited() && forwards.get(namespace) === cached) {
+          transport.client.close();
+          forwards.delete(namespace);
+        }
+      }
       let pending = forwards.get(namespace);
       if (!pending) {
         pending = fixture
           .startOpenShellGatewayPortForward(namespace)
           .then((forward) => ({
             client: new GrpcOpenShellGatewayClient({ endpoint: forward.url }),
+            hasExited: forward.hasExited,
             stop: forward.stop,
           }))
           .catch((error: unknown) => {
@@ -587,6 +607,9 @@ test(
       if (id === initial[0].id) {
         await worker.stop();
       }
+      const providerNamespace = gatewayNamespaceFor(placement);
+      await fixture.kubectl("create", "namespace", providerNamespace);
+      placements.push(providerNamespace);
       context.after(() => fixture.removeManagedOpenShellGateway(placement));
       await fixture.installOpenShellGateway(placement);
       context.after(await fixture.allowManagedSupervisorRoute(placement, workspaceGateway.routing));
@@ -595,7 +618,11 @@ test(
         await worker.start();
       }
       await fixture.waitFor(
-        "all Namespace participants complete",
+        () =>
+          `all Namespace participants complete (${JSON.stringify({
+            outcomes: namespaceOutcomes.slice(-3),
+            transportFailures: transportFailures.slice(-3),
+          })})`,
         async () => {
           const observed = await request("GET", `/namespaces/${id}`);
           assert.equal(observed.status, 200);
@@ -610,7 +637,7 @@ test(
         "both gateway and Workspace must precede every Agent",
       );
       const service = fixture.openShellGatewayServiceName(placement);
-      const pods = await observedPods(placement);
+      const pods = await observedPods(providerNamespace);
       assert.ok(
         pods.some(
           (pod) =>
@@ -770,10 +797,10 @@ test(
         "Agent deployment must reuse the Workspace created by Namespace reconciliation",
       );
       assert.deepEqual(workspaceAfter.labels, workspaceBefore.labels);
-      // Enrollment updates the Gateway Pod template. Wait for its replacement to carry
-      // the node ID before comparing that ID with the live Gateway's connection.
+      // Enrollment replaces the Gateway Pod. Its spec contains the node ID even while
+      // the container is starting, before it can serve the authenticated WebSocket.
       const workspaceNodeId = await fixture.waitFor(
-        "the revision's single Gateway Pod with its enrolled node ID",
+        "the revision's single ready Gateway Pod with its enrolled node ID",
         async () => {
           const gatewayPods = (await observedPods(placement)).filter(
             (pod) =>
@@ -786,6 +813,14 @@ test(
           }
           assert.equal(gatewayPod.metadata.labels?.["openclaw.dev/namespace"], namespaceId);
           assert.equal(gatewayPod.metadata.labels?.["openclaw.dev/revision"], deployed.data.id);
+          if (
+            gatewayPod.metadata.deletionTimestamp !== undefined ||
+            !gatewayPod.status?.conditions?.some(
+              (condition) => condition.type === "Ready" && condition.status === "True",
+            )
+          ) {
+            return undefined;
+          }
           const gateway = gatewayPod.spec.containers.find(
             (container) => container.name === "gateway",
           );
@@ -1124,6 +1159,13 @@ test(
       ),
     );
     await remove(later.data.id);
+    const removedPlacement = kubernetesNamespaceName(later.data.id);
+    const removedProvider = await connected(removedPlacement);
+    await removedProvider.client.health(AbortSignal.timeout(10_000));
+    assert.equal(
+      await removedProvider.client.getWorkspace(removedPlacement, AbortSignal.timeout(10_000)),
+      undefined,
+    );
     const remaining = await connected(kubernetesNamespaceName(initial[0].id));
     await remaining.client.health(AbortSignal.timeout(10_000));
     assert.ok(
