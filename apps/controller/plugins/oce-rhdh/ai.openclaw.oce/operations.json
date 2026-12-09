@@ -1,0 +1,27 @@
+{
+  "cliVersion": "1.1.0",
+  "commands": {
+    "catalog query": { "status": "rest", "operations": ["rhdh:catalog/queryEntities"] },
+    "catalog get": { "status": "rest", "operations": ["rhdh:catalog/getEntityByName"] },
+    "catalog relations": { "status": "rest", "operations": ["rhdh:catalog/getEntityByName"] }
+  },
+  "operations": {
+    "rhdh:catalog/queryEntities": {
+      "method": "GET",
+      "path": "/api/catalog/entities",
+      "note": "Filtered entity listing; the response envelope is a JSON array."
+    },
+    "rhdh:catalog/getEntityByName": {
+      "method": "GET",
+      "path": "/api/catalog/entities/by-name/{kind}/{namespace}/{name}",
+      "note": "Fetches one entity document including its relations."
+    }
+  },
+  "deployment": {
+    "baseUrl": "https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com",
+    "host": "rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com",
+    "port": 443,
+    "scheme": "https",
+    "connectBinary": "/usr/bin/curl"
+  }
+}
