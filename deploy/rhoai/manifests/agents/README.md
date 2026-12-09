@@ -322,3 +322,24 @@ Open the Agent's **Workspace files** tab in OCC. Bootstrap may already provide
 `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, and `USER.md`. Create only missing files
 and edit existing instructions deliberately. Verify the Agent can read them from
 `/sandbox/oce/workspace` during a model turn.
+
+## Known Agent deploy defects
+
+These are controller defects filed upstream, not operator errors, and no deploy
+instruction prevents them. Each entry names the symptom in the logs or the
+browser, the cause, and the recovery. Remove an entry when its fix ships.
+
+The worker log keeps the real preparation error even when the deployment status
+shows only `DEPENDENCY_UNAVAILABLE`. Read it with the message field, not the
+generic summary:
+
+```bash
+oc -n openclaw-system logs deployment/openclaw-enterprise-worker |
+  jq -r 'select(.event == "worker.compute-prepare-failed") | .message'
+```
+
+- **A stopped deploy never resumes and the worker polls `GetSandbox` without
+  updating it.** The suspended Sandbox holds a spec the revision cannot replace
+  ([openclaw-enterprise#8497](https://github.com/openclaw/openclaw-enterprise/issues/8497)).
+  Delete the Sandbox custom resource while its pods are absent, stop the Agent,
+  and deploy a fresh revision; the fresh create re-enrolls the workspace node.
