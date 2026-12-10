@@ -10,21 +10,21 @@ Installation settings and user administration require a separate
 `installation:administer` grant. Each OCC Namespace has its own backing
 Kubernetes namespace on OpenShift.
 
-If you already sign in with Keycloak, ask the OCC administrator and OpenShift
-administrator to complete steps 1–2. Then
-[sign in as yourself](#3-sign-in-as-yourself-and-create-the-namespace) and follow
-the remaining steps. If you need a new OCC account, ask the administrator to
-[create a dedicated Namespace and grant access](#create-a-namespace-for-a-new-occ-account).
+If your OCC account already has Namespace creator access,
+[start at step 3](#3-sign-in-as-yourself-and-create-the-namespace) and sign in
+as yourself. Steps 1–2 are administrator setup for the creator group. For a
+Namespace that an administrator sets up for a new account, follow
+[Create a Namespace for a new OCC account](#create-a-namespace-for-a-new-occ-account).
 See [which access each task requires](user-onboarding.md#choose-the-persons-access).
 
 ## Let existing users create their own Namespace
 
 ### 1. Sign in as the OCC administrator
 
-Sign in to OCC with the Installation administrator account. Confirm the
-teammate has their own OCC account. If they have not used Keycloak with OCC
-yet, [attach their Keycloak identity](../../../../docs/guides/deploy/oidc-sign-in.md#attach-and-detach)
-and have them verify sign-in.
+Sign in to OCC with the Installation administrator account. Confirm each
+teammate in the creator group has an OCC account. For any account that still
+needs Keycloak sign-in, [attach its Keycloak identity](../../../../docs/guides/deploy/oidc-sign-in.md#attach-and-detach)
+and have the teammate verify sign-in.
 
 ### 2. Grant Namespace creation to the teammates
 
@@ -74,8 +74,10 @@ The OpenShift administrator sets up creator access once for the intended group.
          groupIds: [group_config_namespace-creators]
    ```
 
-   Every account admitted by this provider receives the creator Group.
-   Use this policy when the whole admitted group needs Namespace creation.
+   Every account admitted by this provider receives the creator Group at
+   sign-in. To make Namespace creation available to all OCC teammates, add
+   them to the Keycloak group. Check membership before enabling this policy
+   because the group requirement also applies to existing users' sign-ins.
    Members can create more than one Namespace.
 
 4. [Roll out the Installation configuration](../../../../docs/guides/deploy/production-installation-changes.md)
