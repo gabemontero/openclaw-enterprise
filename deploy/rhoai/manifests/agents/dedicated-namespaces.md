@@ -58,6 +58,7 @@ The OpenShift administrator sets up creator access once for the intended group.
    ```yaml
    auth:
      oidc:
+       scopes: openid
        enrollment:
          admission:
            groupsClaim: groups
@@ -66,6 +67,10 @@ The OpenShift administrator sets up creator access once for the intended group.
            enabled: false
          groupIds: [group_config_namespace-creators]
    ```
+
+   For this setup, the dedicated client supplies `groups` in the ID token and
+   the OCC accounts are already linked. The explicit `openid` scope keeps the
+   request within what the client accepts when enrollment is enabled.
 
    Every account admitted by this provider receives the creator Group at
    sign-in. To make Namespace creation available to all OCC teammates, add
