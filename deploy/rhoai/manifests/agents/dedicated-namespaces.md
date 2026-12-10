@@ -162,6 +162,16 @@ deploy/rhoai/scripts/grant-tenant-access
 deploy/rhoai/bin/occ namespace get "$OCC_NAMESPACE"
 ```
 
+The helper creates four RoleBindings in the backing namespace. Both OCC
+ServiceAccounts are in `openclaw-system`.
+
+| OCC ServiceAccount           | ClusterRole                         |
+| ---------------------------- | ----------------------------------- |
+| `openclaw-enterprise-worker` | `oce-openclaw-tenant-worker`        |
+| `openclaw-enterprise-api`    | `oce-openclaw-gateway-observer`     |
+| `openclaw-enterprise-api`    | `oce-openclaw-tenant-api`           |
+| `openclaw-enterprise-api`    | `oce-openclaw-tenant-configuration` |
+
 Wait for `ready` before deploying an Agent. Run the private Gateway
 [routing-label commands](README.md#select-the-tenant) for this Namespace.
 Use the new OCC Namespace ID and its backing Kubernetes namespace in place of
