@@ -1,4 +1,4 @@
-# OpenShift test-cluster profile for the pinned OpenShell v0.1.11 chart.
+# OpenShift test-cluster profile for the pinned OpenShell v0.1.12 chart.
 # The gateway runs in managed workspace mode: OpenShell creates the workspace
 # namespaces and owns Sandbox storage. The service integration is a prototype
 # pending RFC review and cluster qualification.
@@ -23,7 +23,7 @@ server:
         enabled: false
       workspaceMode: managed
 # OpenShell 0.1.5 rejects Sandbox template labels unless the operator allows them.
-# Images: Red Hat Konflux builds of the v0.1.11-rhaiv.1 midstream release
+# Images: Red Hat Konflux builds of the v0.1.12-rhaiv.0 midstream release
 # (opendatahub-io/openshell), published on quay.io/opendatahub.
 gatewayConfig:
   # OCE fetches sandbox service documents through the gateway and needs the
@@ -54,14 +54,14 @@ gateway:
   image:
     registry: quay.io
     repository: opendatahub/odh-openshell-gateway
-    digest: sha256:6b4a852fe93cb25ad68092c8c3b70366a006994ba581a5c788f7938cd2a4e7a3
+    digest: sha256:e105b7084cc74012f74be14e25dc809beb67199186ce23d46f2c11a2e3b5f291
 sandboxRuntime:
   image:
     registry: quay.io
     repository: opendatahub/odh-openshell-sandbox
-    digest: sha256:0cf8c12d04ea262296ec4aa527b62f6b7a871bd41b13c1483fb888f0ebac9113
+    digest: sha256:675da2c0c47629f99c0d084ecc5c950caca46e10ad0870527baa2bcc02e47087
 supervisor:
   image:
     registry: quay.io
     repository: opendatahub/odh-openshell-supervisor
-    digest: sha256:185df67d19f244e768ee402722db99324567b52705e5e7ab525b1ef59d913d99
+    digest: sha256:fed69c7fecacc0ba8129cf63ee95e1c3a2e98531505b23104bbbfbe555ea9ca1

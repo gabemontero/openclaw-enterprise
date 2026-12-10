@@ -135,19 +135,19 @@ oc -n agent-sandbox-system rollout status \
 # "openshell" from 0.1.9 on (it was "helm-chart" before). Fetch the source
 # archive by its immutable commit, not the movable tag, and verify the
 # recorded checksum like every other downloaded artifact.
-export OPENSHELL_CHART_COMMIT=c1f9051ee4cd026dde789db72a2da843db7f58f9
-rm -f "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.11.tgz"
+export OPENSHELL_CHART_COMMIT=87738c5489088065caed6e55fcd9b6f12e3665d0
+rm -f "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.12.tgz"
 curl -fL "https://github.com/opendatahub-io/openshell/archive/${OPENSHELL_CHART_COMMIT}.tar.gz" \
   -o "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" &&
   printf '%s  %s\n' \
-    92374b0a0c6bfbe05b9ccda2313fd346925c99873841be7a9753fc2a67674c01 \
+    81feda20cd03ad40a4dbe16886de235e583694d30cd97add66597bbeadfaf7c1 \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" |
     sha256sum -c &&
   tar -xzf "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}.tar.gz" \
     -C "$OCC_INPUT_DIRECTORY" "openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell" &&
-  sed -i 's/^version: 0.0.0/version: 0.1.11/; s/^appVersion: "0.0.0"/appVersion: "0.1.11"/' \
+  sed -i 's/^version: 0.0.0/version: 0.1.12/; s/^appVersion: "0.0.0"/appVersion: "0.1.12"/' \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell/Chart.yaml" &&
-  yq -e '.version == "0.1.11" and .appVersion == "0.1.11"' \
+  yq -e '.version == "0.1.12" and .appVersion == "0.1.12"' \
     "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell/Chart.yaml" &&
   helm package "$OCC_INPUT_DIRECTORY/openshell-${OPENSHELL_CHART_COMMIT}/deploy/helm/openshell" \
     --destination "$OCC_INPUT_DIRECTORY/openshell-charts"
@@ -156,7 +156,7 @@ oc create namespace openshell-system --dry-run=client -o yaml | oc apply -f -
 oc apply -f deploy/rhoai/manifests/openshift/base/openshell/openshell-gateway-network-policy.yaml
 oc apply -f deploy/rhoai/manifests/openshift/base/openshell/control-plane-openshell-egress.yaml
 helm upgrade --install openshell-gateway \
-  "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.11.tgz" \
+  "$OCC_INPUT_DIRECTORY/openshell-charts/openshell-0.1.12.tgz" \
   --namespace openshell-system \
   -f deploy/rhoai/manifests/openshift/openshell-gateway-values.yaml \
   --wait --timeout 7m
@@ -183,6 +183,9 @@ NetworkPolicy matches namespace and pod labels, which are not an authentication
 boundary. Use the `manifests/openshift/openshell-mtls` overlay and the
 `scripts/openshell-mtls-post-render` post-renderer on any cluster with users
 beyond the OCE control plane.
+
+To move the pinned release, follow
+[Bump the pinned OpenShell release](UPGRADE.md#bump-the-pinned-openshell-release).
 
 ### 3. Resolve the OCE images
 
