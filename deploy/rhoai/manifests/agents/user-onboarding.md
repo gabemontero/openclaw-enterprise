@@ -8,19 +8,30 @@ intend to deploy.
 
 ## Choose the person's access
 
-| Access                     | Grants                                                                                                                            | What the person can do                                                                                                |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Agent viewer               | Exact `namespace:read` and `agent:read`.                                                                                          | Find and inspect one Agent in OCC.                                                                                    |
-| Chat-only teammate         | Exact `namespace:read` and exact Agent `read` and `operate`.                                                                      | Use **Open chat** with a personal Control UI profile.                                                                 |
-| Shared Agent teammate      | Chat-only grants plus `agent:administer` on the shared Agent.                                                                     | Use **Open Agent UI** to manage its native Gateway, including shared automations.                                     |
-| Agent creator              | The configured [Owner Role](dedicated-namespaces.md#2-grant-namespace-creation-to-the-teammates) in a dedicated Namespace.        | Create and deploy Agents, edit their Configuration and allowed network rules, and use **Open Agent UI**.              |
-| Agent maintainer           | Shared Agent teammate grants plus exact Agent `update`, `deploy`, and `manage_policy`. Add the resource grants below.             | Edit and deploy the Agent's OCE Configuration and manage its permitted OpenShell network additions.                   |
-| Installation administrator | Named human account with `installation:read` and `installation:administer`. Add resource grants according to the person's duties. | Provision accounts and administer the Installation. Add Namespace and target access for delegated IAM administration. |
+| Task                                                                                          | Access required                | Grants or scope                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Create or disable an OCC account, or link a Keycloak identity                                 | OCC Installation administrator | `installation:administer`. Linking and disabling also require authority over the target account's grants.                                                                                                                                        |
+| Share an Agent or manage IAM in its Namespace                                                 | OCC Installation administrator | `installation:administer` and `namespace:read`. Creating a binding also requires `read` on its target.                                                                                                                                           |
+| Enable **Policy editing** on an Agent                                                         | OCC Installation administrator | `installation:administer` and `agent:administer` on that Agent.                                                                                                                                                                                  |
+| Install or upgrade OCE and OpenShell, configure OCC SSO, or change the network policy ceiling | OpenShift cluster access       | Access to update the Helm release, its startup configuration and the affected cluster resources.                                                                                                                                                 |
+| Prepare a backing Kubernetes namespace or admit an Agent Gateway                              | OpenShift cluster access       | Apply the tenant RoleBindings, Gateway ServiceAccount permissions, and required network policies.                                                                                                                                                |
+| Check a Kubernetes namespace stuck terminating                                                | OpenShift cluster access       | Read the backing namespace's status, finalizers, and remaining resources.                                                                                                                                                                        |
+| Find and inspect an Agent                                                                     | Regular OCC user               | `namespace:read` and `agent:read`.                                                                                                                                                                                                               |
+| Use **Open chat**, edit workspace files, or stop an Agent                                     | Regular OCC user               | `namespace:read`, `agent:read`, and `agent:operate`.                                                                                                                                                                                             |
+| Use **Open Agent UI** to administer one Agent's native Gateway                                | Regular OCC user               | `namespace:read`, `agent:read`, and `agent:administer`.                                                                                                                                                                                          |
+| Create a Namespace and deploy your own Agent                                                  | Regular OCC user               | `namespace:create` and the configured [Owner Role](dedicated-namespaces.md#2-grant-namespace-creation-to-the-teammates). The Owner Role grants `agent:create` and access to Configurations, Presets, and model credentials in the new Namespace. |
+| Edit an Agent's Configuration and deploy a new version                                        | Regular OCC user               | `agent:update`, `agent:deploy`, `agent_revision:read`, `configuration:read`, `configuration:update`, and `credential_source:operate` on Sources in use. See [maintainer grants](#give-a-maintainer-control-of-one-agent) for dependencies.       |
+| Save or apply OpenShell network rules within the Installation ceiling                         | Regular OCC user               | `agent:manage_policy`, `sandbox_policy:read`, and `sandbox_policy:update`, after an OCC Installation administrator enables editing on the Agent.                                                                                                 |
+| Delete an Agent or an empty OCC Namespace                                                     | Regular OCC user               | `agent:delete` or `namespace:delete` on the target. OCC handles teardown of resources it owns.                                                                                                                                                   |
 
-Keep a binding to the exact Namespace for discovery and a separate binding to
-the exact Agent. Namespace `read` does not grant access to its Agents. Use the
+Manage Keycloak users, group membership, and passwords with an administrator
+account for the Keycloak realm.
+
+For an existing Agent, bind `namespace:read` to its Namespace for discovery
+and `agent:read` to the Agent. Use the
 [IAM grant procedure](../../../../docs/guides/topics/iam.md#add-a-person) with
-the person's Principal ID. Prefer a human OCC session for attributable grants.
+the person's Principal ID to add grants on their exact targets. Prefer a human
+OCC session for attributable grants.
 The `occ` CLI uses a service key, so its calls are attributed to the
 ServicePrincipal. Use [configured Roles and Group bindings](../../../../docs/reference/authorization/default-users.md)
 for broader access such as creation in one Namespace.
@@ -98,14 +109,14 @@ Use a Configuration dedicated to that Agent. Changes to a shared Configuration
 can affect every Agent that uses it on its next deployment. Give the maintainer
 the Agent permissions above and the following resource permissions.
 
-| Target                                                                   | Permissions                                                                                                                |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| The Agent's Configuration                                                | `configuration:read` and `configuration:update`                                                                            |
-| The Agent's versions and deployment status                               | `agent_revision:read`                                                                                                      |
-| The Agent's SandboxPolicy                                                | `sandbox_policy:read` and `sandbox_policy:update`                                                                          |
-| Secrets and Credential Sources the maintainer must use to save or deploy | Exact `secret:operate` and `credential_source:operate`. Add `read` when the maintainer needs metadata or selection in OCC. |
-| A ServiceAccount associated with the Agent                               | Exact `service_account:read`, when applicable                                                                              |
-| A Preset the maintainer must inspect                                     | Exact `preset:read`, when applicable                                                                                       |
+| Target                                                       | Permissions                                                                                           |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| The Agent's Configuration                                    | `configuration:read` and `configuration:update`                                                       |
+| The Agent's versions and deployment status                   | `agent_revision:read`                                                                                 |
+| The Agent's SandboxPolicy                                    | `sandbox_policy:read` and `sandbox_policy:update`                                                     |
+| Credential Sources the maintainer must use to save or deploy | Exact `credential_source:operate`. Add `read` when the maintainer needs metadata or selection in OCC. |
+| A ServiceAccount associated with the Agent                   | Exact `service_account:read`, when applicable                                                         |
+| A Preset the maintainer must inspect                         | Exact `preset:read`, when applicable                                                                  |
 
 With native IAM, put `agent_revision:read` and the SandboxPolicy permissions in
 the same Role as the Agent permissions and bind it once to the Agent. OCC uses

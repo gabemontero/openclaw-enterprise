@@ -15,6 +15,7 @@ administrator to complete steps 1–2. Then
 [sign in as yourself](#3-sign-in-as-yourself-and-create-the-namespace) and follow
 the remaining steps. If you need a new OCC account, ask the administrator to
 [create a dedicated Namespace and grant access](#create-a-namespace-for-a-new-occ-account).
+See [which access each task requires](user-onboarding.md#choose-the-persons-access).
 
 ## Let existing users create their own Namespace
 
