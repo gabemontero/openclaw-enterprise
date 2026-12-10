@@ -59,3 +59,6 @@ Agent under their own account.
 4. Select **Create Agent**. If OCC saves a draft, follow
    [Create and deploy your Agent](create-agent-in-dedicated-namespace.md#create-and-deploy-your-agent)
    for the per-Agent Gateway setup and deployment.
+5. After deployment succeeds, follow the
+   [per-Agent browser access step](create-agent-in-dedicated-namespace.md#create-and-deploy-your-agent)
+   before opening **Open Agent UI**.

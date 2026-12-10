@@ -38,9 +38,11 @@ If you need your own Namespace and **Create Namespace** is missing from the
    [model endpoint access](README.md#allow-the-model-endpoint-for-the-agent).
    For a failed first deployment, follow
    [the recovery guidance for the existing Agent](../../../../docs/reference/console/create-and-deploy.md#create-an-agent).
-4. After deployment succeeds and browser access is available, select
-   **Open Agent UI** and send a test message. OCC uses your Owner Role's
-   `agent:administer` permission to grant native Agent access.
+4. After deployment succeeds, check browser access. If the cluster uses
+   per-Agent ingress, ask the OpenShift administrator to
+   [publish the Agent's browser endpoint](native-admin.md#publish-the-agents-admin-endpoint)
+   and wait for its certificate. Then select **Open Agent UI** and send a test
+   message. OCC checks your Owner Role's `agent:administer` permission.
 
 For a custom model endpoint, use the settings in
 [Native Agent with a custom model endpoint](native-custom-endpoint.md).
