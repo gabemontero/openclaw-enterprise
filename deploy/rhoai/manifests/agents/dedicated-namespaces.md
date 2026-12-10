@@ -152,14 +152,15 @@ with their Principal ID.
 
 ## Prepare the backing namespace
 
-From an administrator shell with the correct cluster selected, set the
-server-assigned OCC Namespace ID and run the tenant grant helper as soon as OCC
-creates the backing namespace.
+Use the ID shown under the Namespace name in OCC. Run these commands from the
+repository root with the target OpenShift cluster selected. Your OpenShift
+account needs permission to apply the tenant RoleBindings and label the backing
+namespace. Use your own OCC account to check readiness in the Console.
 
 ```bash
+oc config current-context
 export OCC_NAMESPACE='<OCC Namespace ID>'
 deploy/rhoai/scripts/grant-tenant-access
-deploy/rhoai/bin/occ namespace get "$OCC_NAMESPACE"
 ```
 
 The helper creates four RoleBindings in the backing namespace. Both OCC
@@ -172,10 +173,15 @@ ServiceAccounts are in `openclaw-system`.
 | `openclaw-enterprise-api`    | `oce-openclaw-tenant-api`           |
 | `openclaw-enterprise-api`    | `oce-openclaw-tenant-configuration` |
 
-Wait for `ready` before deploying an Agent. Run the private Gateway
-[routing-label commands](README.md#select-the-tenant) for this Namespace.
-Use the new OCC Namespace ID and its backing Kubernetes namespace in place of
-the example's `default` Namespace.
+Set `TENANT_NAMESPACE` to the Kubernetes namespace name in parentheses in the
+helper's `Tenant grants ready` output. Keep `OCC_NAMESPACE` set to the OCC ID.
+
+```bash
+export TENANT_NAMESPACE='<Kubernetes namespace printed by the helper>'
+```
+
+[Label the backing namespace for private routing](README.md#label-the-backing-namespace-for-private-routing).
+Then refresh **Namespaces** in OCC and wait for **Ready** before deploying.
 
 ## Prepare the Agent Gateway
 
