@@ -11,7 +11,7 @@ Installation settings and user administration require a separate
 Kubernetes namespace on OpenShift.
 
 If you already sign in with Keycloak, ask the OCC administrator and OpenShift
-operator to complete steps 1–2. Then
+administrator to complete steps 1–2. Then
 [sign in as yourself](#3-sign-in-as-yourself-and-create-the-namespace) and follow
 the remaining steps. If you need a new OCC account, ask the administrator to
 [create a dedicated Namespace and grant access](#create-a-namespace-for-a-new-occ-account).
@@ -27,7 +27,7 @@ and have them verify sign-in.
 
 ### 2. Grant Namespace creation to the teammates
 
-The OpenShift operator sets up creator access once for the intended group.
+The OpenShift administrator sets up creator access once for the intended group.
 
 1. In the saved `installation.yaml`, merge the `namespace_creator` Role and
    Group binding below with the existing `iam` settings.
@@ -88,7 +88,7 @@ The OpenShift operator sets up creator access once for the intended group.
 2. Open **Namespaces → Create Namespace** and enter a unique name, for
    example `alex-agents`. By creating the Namespace under your own account,
    you receive the configured Owner Role throughout that Namespace.
-3. Send the new OCC Namespace ID to the OpenShift operator, who
+3. Send the new OCC Namespace ID to the OpenShift administrator, who
    [prepares its backing namespace](#prepare-the-backing-namespace).
    Refresh **Namespaces** and wait for the Namespace to show **Ready**.
 
@@ -100,13 +100,13 @@ The OpenShift operator sets up creator access once for the intended group.
    Select **Enable browser chat** if the Installation has
    [OCC browser access](native-admin.md) enabled.
 2. Select **Create Agent**. If the form offers **Save Agent draft**, save
-   the draft. Send the Agent ID to the OpenShift operator so they can
+   the draft. Send the Agent ID to the OpenShift administrator so they can
    [admit its Gateway ServiceAccount](README.md#admit-the-agent-gateway).
    Use the [ServiceAccount names derived from the Agent ID](README.md#create-the-configuration-and-agent)
    and set `GATEWAY_NAMESPACE` to this Agent's backing Kubernetes namespace.
 3. If first-time provisioning starts, watch the **Deployment** tab. For a
-   saved draft, choose **Open draft → Deploy new version** after the operator
-   has admitted the Gateway and helped set up any required
+   saved draft, choose **Open draft → Deploy new version** after the OpenShift
+   administrator admits the Gateway and helps set up any required
    [model endpoint access](README.md#allow-the-model-endpoint-for-the-agent).
    For a failed first deployment, follow
    [the recovery guidance for the existing Agent](../../../../docs/reference/console/create-and-deploy.md#create-an-agent).

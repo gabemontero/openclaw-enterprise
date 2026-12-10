@@ -126,8 +126,8 @@ editing for the Agent. It requires `administer` on the Installation and the
 Agent. The maintainer can then review recommendations, validate and save
 additions, and apply them to a supported running version. OCC checks the full
 requested rule against `sandboxNetworkPolicyCeiling` at admission. The worker
-checks the current ceiling again before live application. Only an operator
-with access to the Installation startup configuration changes the ceiling.
+checks the current ceiling again before live application. Changing the ceiling
+requires access to the Installation startup configuration.
 See [policy authority and admission](../../../../docs/reference/sandbox-policies.md#authority-and-admission).
 
 ## Provision and retire named accounts
@@ -166,8 +166,8 @@ See [policy authority and admission](../../../../docs/reference/sandbox-policies
 
 Viewers, teammates, maintainers and named Installation administrators can use
 OCE with a local or OIDC identity. They need network access to the Console and
-Agent HTTPS endpoints. The cluster operator uses OpenShift access to publish
-those endpoints and apply the [tenant RoleBindings](../../README.md#5-grant-tenant-access) for OCC's
+Agent HTTPS endpoints. The OpenShift administrator publishes those endpoints
+and applies the [tenant RoleBindings](../../README.md#5-grant-tenant-access) for OCC's
 API and worker ServiceAccounts. A person needs OpenShift access when their job
 includes managing cluster resources.
 
