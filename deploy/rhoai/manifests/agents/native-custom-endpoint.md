@@ -79,7 +79,11 @@ Expect the source `STATE` to be `ready`.
 
 Once per endpoint, set the default Harness model provider and permit the model
 egress for the native runtime. The native OpenClaw runtime calls the endpoint
-with `/usr/local/bin/node`.
+with `/usr/local/bin/node`. The `modelProvider` sits under
+`drivers.compute.configuration.runtime`; `sandboxNetworkPolicyCeiling` is a
+top-level Installation field ([sandbox policies](../../../../docs/reference/sandbox-policies.md)).
+A merge into the wrong nesting writes no ceiling and the deploys fail on the
+unpermitted model egress.
 
 ```bash
 yq -i '.drivers.compute.configuration.runtime.modelProvider = {
