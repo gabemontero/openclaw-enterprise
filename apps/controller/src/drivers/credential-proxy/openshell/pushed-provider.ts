@@ -368,6 +368,11 @@ export async function prepareOccTokenServiceProviderCopy(input: {
       credentialExpirationTimes: { [binding.projection.environment]: resolved.expiresAt },
     }),
   };
+  // TODO(EXP-VERSION): temporary instrumentation for the
+  // CREDENTIAL_ACTIVATION_PENDING investigation; remove with the findings.
+  process.stderr.write(
+    `[EXP-VERSION] push source=${binding.sourceRef.id} workspace=${workspace} provider=${profile.id} resolvedVersion=${String(resolved.version)}\n`,
+  );
   let provider: OpenShellProviderResponse | undefined;
   try {
     provider = await client.createProvider(transfer, signal);
