@@ -682,6 +682,10 @@ export class OpenShellCredentialProxyDriver implements CredentialProxyDriver {
               // Read custody after the copy is visible, independent of the Worker's material cache.
               verifySourceVersion: async (provider) => {
                 const version = await sourceVersion!(binding.sourceRef, context.signal);
+                // TODO(EXP-VERSION): temporary instrumentation; remove with findings.
+                process.stderr.write(
+                  `[EXP-VERSION] verify source=${binding.sourceRef.id} provider=${provider.name} authoritativeVersion=${String(version)} deliveredVersion=${String(provider.sourceVersion)}\n`,
+                );
                 if (version !== provider.sourceVersion) {
                   // Source delivery can refresh this copy conditionally. Deleting by name here
                   // could remove a newer Provider that won the race.
