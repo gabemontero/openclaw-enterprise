@@ -76,7 +76,7 @@ separate permissions.
 
 ### Give creators native administration of their Agents
 
-On OpenShift, follow [Create an Agent in a dedicated Namespace](dedicated-namespaces.md)
+On OpenShift, follow [Let existing users create and own Namespaces](dedicated-namespaces.md)
 to grant a teammate access to create, deploy, and administer Agents under their
 own account. Installation administration requires its own grant.
 
@@ -97,7 +97,7 @@ Keep `agent:administer` out of Namespace-wide creator Group bindings for
 per-Agent access. OCC applies the Owner Role across a Namespace when a person
 creates that Namespace. If users create their own Namespaces and native admin
 must stay scoped to individual Agents, use the
-[per-Agent grants in the self-service workflow](dedicated-namespaces.md#let-existing-users-create-their-own-namespace).
+[per-Agent grants in the self-service workflow](dedicated-namespaces.md#give-the-person-native-administration-of-the-agent).
 Before changing an existing Role, check its current bindings because OCC
 updates the permissions for all of them. For an existing Agent whose owner
 lacks the grant, [share that Agent](../../../../docs/guides/console/agent-sharing.md).

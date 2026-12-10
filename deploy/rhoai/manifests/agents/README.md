@@ -16,7 +16,7 @@ OpenAI-compatible model endpoint, start with
 ## Select the tenant
 
 For one person's Agents and model credentials, use a
-[dedicated Namespace](dedicated-namespaces.md).
+[dedicated Namespace](create-agent-in-dedicated-namespace.md).
 
 For team access, use the [OCE user onboarding plan](user-onboarding.md).
 

@@ -1,23 +1,16 @@
 <a id="give-a-user-a-dedicated-namespace"></a>
+<a id="create-an-agent-in-a-dedicated-namespace"></a>
 
-# Create an Agent in a dedicated Namespace
+# Let existing users create and own Namespaces
 
-Use your own OpenClaw Control Plane (OCC) account to create and administer
-Agents in a dedicated Namespace. You can edit their OpenClaw Configuration,
-deploy new versions, and manage OpenShell network rules within the Installation
-policy ceiling after an administrator enables policy editing on the Agent.
-Installation settings and user administration require a separate
-`installation:administer` grant. Each OCC Namespace has its own backing
-Kubernetes namespace on OpenShift.
+Set up the creator group once in the OpenClaw Control Plane (OCC). After setup,
+teammates sign in with Keycloak and receive the Owner Role in each Namespace they
+create. The OpenShift administrator prepares the backing Kubernetes namespace
+when OCC creates it.
 
-If your OCC account already has Namespace creator access,
-[start at step 3](#3-sign-in-as-yourself-and-create-the-namespace) and sign in
-as yourself. Steps 1–2 are administrator setup for the creator group. For a
-Namespace that an administrator sets up for a new account, follow
-[Create a Namespace for a new OCC account](#create-a-namespace-for-a-new-occ-account).
-See [which access each task requires](user-onboarding.md#choose-the-persons-access).
+<a id="let-existing-users-create-their-own-namespace"></a>
 
-## Let existing users create their own Namespace
+## Configure self-service Namespace creation
 
 ### 1. Sign in as the OCC administrator
 
@@ -82,61 +75,15 @@ The OpenShift administrator sets up creator access once for the intended group.
 
 4. [Roll out the Installation configuration](../../../../docs/guides/deploy/production-installation-changes.md)
    and the [OIDC settings](../../../../docs/guides/deploy/oidc-sign-in.md#configure-the-chart).
-   Verify the new Group applies on a fresh Keycloak sign-in.
+   Ask a teammate to sign in again and verify that **Namespaces → Create
+   Namespace** is available.
 
-### 3. Sign in as yourself and create the Namespace
+<a id="3-sign-in-as-yourself-and-create-the-namespace"></a>
+<a id="4-create-and-deploy-your-agent"></a>
+<a id="5-manage-your-agent"></a>
 
-1. Open OCC, select **Continue with Keycloak**, and sign in with your own
-   account. OCC adds the creator Group at sign-in.
-2. Open **Namespaces → Create Namespace** and enter a unique name, for
-   example `alex-agents`. By creating the Namespace under your own account,
-   you receive the configured Owner Role throughout that Namespace.
-3. Send the new OCC Namespace ID to the OpenShift administrator, who
-   [prepares its backing namespace](#prepare-the-backing-namespace).
-   Refresh **Namespaces** and wait for the Namespace to show **Ready**.
-
-### 4. Create and deploy your Agent
-
-1. In your Namespace, open **Agents → Create Agent**. Choose the Harness,
-   model, and a model Credential Source from this Namespace. Use
-   **Add new credential…** to register your model key when needed.
-   Select **Enable browser chat** if the Installation has
-   [OCC browser access](native-admin.md) enabled.
-2. Select **Create Agent**. If the form offers **Save Agent draft**, save
-   the draft. Send the Agent ID to the OpenShift administrator so they can
-   [admit its Gateway ServiceAccount](README.md#admit-the-agent-gateway).
-   Use the [ServiceAccount names derived from the Agent ID](README.md#create-the-configuration-and-agent)
-   and set `GATEWAY_NAMESPACE` to this Agent's backing Kubernetes namespace.
-3. If first-time provisioning starts, watch the **Deployment** tab. For a
-   saved draft, choose **Open draft → Deploy new version** after the OpenShift
-   administrator admits the Gateway and helps set up any required
-   [model endpoint access](README.md#allow-the-model-endpoint-for-the-agent).
-   For a failed first deployment, follow
-   [the recovery guidance for the existing Agent](../../../../docs/reference/console/create-and-deploy.md#create-an-agent).
-4. After deployment succeeds and browser access is available, select
-   **Open Agent UI** and send a test message. OCC uses your Owner Role's
-   `agent:administer` permission to grant native Agent access.
-
-For a custom model endpoint, use the settings in
-[Native Agent with a custom model endpoint](native-custom-endpoint.md).
-
-For an Installation that grants native administration per Agent, use
-an Owner Role without `agent:administer`. An Installation administrator
-uses [Share Agent](../../../../docs/guides/console/agent-sharing.md) to give
-the teammate **Open Agent UI** on each intended Agent.
-
-### 5. Manage your Agent
-
-- To change OpenClaw settings, open the Agent's draft **Configuration**, save
-  your changes, and select **Deploy new version**. Use a Configuration
-  dedicated to your Agent so the change affects only your Agent.
-- To review and allow OpenShell network requests, ask an OCC Installation
-  administrator with `agent:administer` on your Agent to turn on **Policy
-  editing** in **Policy denials**. Then use **Manage rules** to review,
-  validate, and save rules under your own account. Apply them to the running
-  version when OCC offers that action, or deploy a new version to apply saved
-  rules. Each rule must fit the Installation's `sandboxNetworkPolicyCeiling`.
-  See [Review policy denials and change network access](../../../../docs/guides/topics/agent-sandbox-policy.md#network-denials).
+Share [Create an Agent in a dedicated Namespace](create-agent-in-dedicated-namespace.md)
+with teammates after you verify creator access.
 
 ## Create a Namespace for a new OCC account
 
@@ -173,9 +120,9 @@ the teammate **Open Agent UI** on each intended Agent.
    configuration again. Keep its Role and Namespace binding. The user keeps
    their membership and future accounts skip the dedicated Group.
 6. Have the person sign in with their own account, select the ready Namespace,
-   and follow [Create and deploy your Agent](#4-create-and-deploy-your-agent).
+   and follow [Create and deploy your Agent](create-agent-in-dedicated-namespace.md#create-and-deploy-your-agent).
    Grant native administration as described below before they check **Open
-   Agent UI**. Have them follow [Manage your Agent](#5-manage-your-agent).
+   Agent UI**. Have them follow [Manage your Agent](create-agent-in-dedicated-namespace.md#manage-your-agent).
 
 For an existing OCC account in an administrator-created Namespace, use
 [OIDC group enrollment](../../../../docs/reference/authentication/team-enrollment.md#select-admission-and-initial-access)
@@ -189,7 +136,8 @@ each admitted teammate needs a Namespace of their own.
 Use [the Owner Role setup](user-onboarding.md#give-creators-native-administration-of-their-agents)
 to grant `agent:administer` automatically on Agents the person creates in an
 administrator-created Namespace. OCC delegates `operator.admin` when the person
-selects **Open Agent UI**.
+selects **Open Agent UI**. To grant native access per Agent, use an Owner Role
+without `agent:administer` and share each Agent separately.
 
 Have the person create the Agent with their regular account so OCC assigns
 the Owner binding to that Principal. Verify **Open Agent UI** on the intended
@@ -213,6 +161,13 @@ Wait for `ready` before deploying an Agent. Run the private Gateway
 [routing-label commands](README.md#select-the-tenant) for this Namespace.
 Use the new OCC Namespace ID and its backing Kubernetes namespace in place of
 the example's `default` Namespace.
+
+## Prepare the Agent Gateway
+
+After the teammate sends the Agent ID, use the
+[ServiceAccount names derived from the Agent ID](README.md#create-the-configuration-and-agent)
+and set `GATEWAY_NAMESPACE` to the Agent's backing Kubernetes namespace.
+[Admit the Gateway](README.md#admit-the-agent-gateway) before the teammate deploys.
 
 If the Installation uses per-Agent browser endpoints, follow
 [Publish the Agent's browser endpoint](native-admin.md#publish-the-agents-admin-endpoint)

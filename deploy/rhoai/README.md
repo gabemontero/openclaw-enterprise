@@ -436,8 +436,9 @@ and [deploy the first Agent](manifests/agents/README.md). Enable
 through [OCE IAM](manifests/agents/user-onboarding.md), and verify a model turn
 from the Agent's OCC page.
 
-For teammates who already sign in with Keycloak, follow
-[Create an Agent in a dedicated Namespace](manifests/agents/dedicated-namespaces.md#let-existing-users-create-their-own-namespace).
+For teammates who already sign in with Keycloak,
+[set up Namespace creator access](manifests/agents/dedicated-namespaces.md).
+Then share [Create an Agent in a dedicated Namespace](manifests/agents/create-agent-in-dedicated-namespace.md).
 
 ## Optional: OpenShell dashboard and Keycloak
 
