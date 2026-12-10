@@ -6239,13 +6239,7 @@ export function codexLaunchEntrypoint(
   return protectedLaunch ? PROTECTED_CODEX_WITH_NODE_ENTRYPOINT : AGENT_WITH_NODE_ENTRYPOINT;
 }
 
-function nativeWorkerEntrypoint(managedOpenShell: boolean): string {
-  // The managed volume root is the only writable ancestor the node may trust.
-  const nodeStorageEnvironment = managedOpenShell
-    ? `
-  OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS: '["/sandbox"]',`
-    : "";
-  return String.raw`
+export const NATIVE_WORKER_ENTRYPOINT = String.raw`
 const { join } = require("node:path");
 const { chmodSync, closeSync, mkdirSync, openSync, readFileSync, readSync, rmSync, writeFileSync } = require("node:fs");
 const { execFile, spawn } = require("node:child_process");
@@ -6423,7 +6417,7 @@ writeFileSync(workerConfigPath, JSON.stringify({
     workerRuns: {
       enabled: true,
       capacity: workerCapacity,
-      isolation: ${JSON.stringify(managedOpenShell ? "filesystem" : "none")},
+      isolation: "none",
     },
     skills: { enabled: false },
   },
@@ -6431,7 +6425,7 @@ writeFileSync(workerConfigPath, JSON.stringify({
 delete process.env.OPENCLAW_NATIVE_INFERENCE_CONFIG;
 delete process.env.OPENCLAW_HARNESS_PROBE_CONFIG;
 const nodeEnv = {
-  ...process.env,${nodeStorageEnvironment}
+  ...process.env,
   XDG_CACHE_HOME: "/tmp",
   ...(pluginBins.length > 0 && { PATH: [...pluginBins, process.env.PATH].filter(Boolean).join(require("node:path").delimiter) }),
   OPENCLAW_STATE_DIR: state,
@@ -6592,10 +6586,6 @@ if (initialSetupCode !== undefined) startWorker(initialSetupCode);
 });
 }
 `;
-}
-
-export const NATIVE_WORKER_ENTRYPOINT = nativeWorkerEntrypoint(false);
-export const MANAGED_OPENSHELL_NATIVE_WORKER_ENTRYPOINT = nativeWorkerEntrypoint(true);
 
 // Docker Compute runs the remaining Codex readiness program as a healthcheck.
 // It emits only a fixed-vocabulary reason when the container is unready.
