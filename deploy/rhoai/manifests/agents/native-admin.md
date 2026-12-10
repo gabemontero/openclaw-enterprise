@@ -32,10 +32,15 @@ The example uses an HTTP-01 certificate for each Agent hostname. Apply the
 public issuer and its solver network policy once per cluster:
 
 ```bash
-export TLS_NAMESPACE=openclaw-system
-envsubst < deploy/rhoai/manifests/native-admin/issuer.yaml | oc apply -f -
-envsubst < deploy/rhoai/manifests/native-admin/solver-network-policy.yaml | oc apply -f -
+TLS_NAMESPACE=openclaw-system envsubst < deploy/rhoai/manifests/native-admin/issuer.yaml |
+  oc apply -f -
+TLS_NAMESPACE=openclaw-system envsubst < deploy/rhoai/manifests/native-admin/solver-network-policy.yaml |
+  oc apply -f -
 ```
+
+Set `TLS_NAMESPACE` in the command line, not as a separate export: a missing
+value silently applies the objects in the current context's project, not in
+`openclaw-system`, and a namespace-scoped teardown will not remove them.
 
 <a id="publish-the-agents-admin-endpoint"></a>
 
@@ -52,7 +57,8 @@ export ENDPOINT_NAME="occ-admin-${AGENT_SA#agent-}"
 export ENDPOINT_SERVICE=openclaw-enterprise-api
 export ENDPOINT_PORT=8080
 for f in ingress certificate; do
-  envsubst < "deploy/rhoai/manifests/native-admin/$f.yaml" | oc apply -f -
+  TLS_NAMESPACE=openclaw-system envsubst < "deploy/rhoai/manifests/native-admin/$f.yaml" |
+    oc apply -f -
 done
 oc -n openclaw-system wait --for=condition=Ready \
   certificate/"$ENDPOINT_NAME" --timeout=5m
