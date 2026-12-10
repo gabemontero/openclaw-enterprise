@@ -13,7 +13,7 @@ intend to deploy.
 | Agent viewer               | Exact `namespace:read` and `agent:read`.                                                                                          | Find and inspect one Agent in OCC.                                                                                    |
 | Chat-only teammate         | Exact `namespace:read` and exact Agent `read` and `operate`.                                                                      | Use **Open chat** with a personal Control UI profile.                                                                 |
 | Shared Agent teammate      | Chat-only grants plus `agent:administer` on the shared Agent.                                                                     | Use **Open Agent UI** to manage its native Gateway, including shared automations.                                     |
-| Agent creator              | The configured Owner Role, with `agent:read`, `agent:operate`, and `agent:administer` on the new Agent.                           | Use **Open Agent UI** on the Agent they created.                                                                      |
+| Agent creator              | The configured [Owner Role](dedicated-namespaces.md#2-grant-namespace-creation-to-the-teammates) in a dedicated Namespace.        | Create and deploy Agents, edit their Configuration and allowed network rules, and use **Open Agent UI**.              |
 | Agent maintainer           | Shared Agent teammate grants plus exact Agent `update`, `deploy`, and `manage_policy`. Add the resource grants below.             | Edit and deploy the Agent's OCE Configuration and manage its permitted OpenShell network additions.                   |
 | Installation administrator | Named human account with `installation:read` and `installation:administer`. Add resource grants according to the person's duties. | Provision accounts and administer the Installation. Add Namespace and target access for delegated IAM administration. |
 
@@ -65,9 +65,10 @@ separate permissions.
 
 ### Give creators native administration of their Agents
 
-For OpenShift, start with [a dedicated Namespace](dedicated-namespaces.md#create-a-namespace-for-a-new-occ-account).
-An Installation administrator sets up the Namespace and grants. The person
-creates Agents under their own non-administrator account.
+On OpenShift, follow [Create an Agent in a dedicated Namespace](dedicated-namespaces.md)
+to grant a teammate access to create, deploy, and administer Agents under their
+own account. Installation administration requires its own grant.
+
 In `installation.yaml`,
 set `iam.ownerRole` to the configured Owner Role. Include `agent:read`,
 `agent:operate`, and `agent:administer` in that Role and preserve the other
