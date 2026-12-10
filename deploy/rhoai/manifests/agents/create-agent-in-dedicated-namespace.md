@@ -12,9 +12,10 @@ If you need your own Namespace and **Create Namespace** is missing from the
 2. Open **Namespaces → Create Namespace** and enter a unique name, for
    example `alex-agents`. By creating the Namespace under your own account,
    you receive the configured Owner Role throughout that Namespace.
-3. Send the new OCC Namespace ID to the OpenShift administrator, who
-   [prepares its backing namespace](dedicated-namespaces.md#prepare-the-backing-namespace).
-   Refresh **Namespaces** and wait for the Namespace to show **Ready**.
+3. On **Namespaces**, send the ID under your new Namespace's name to the
+   OpenShift administrator. OCC creates the backing OpenShift namespace.
+   The administrator [applies tenant permissions and the private Gateway routing label](dedicated-namespaces.md#prepare-the-backing-namespace).
+   Refresh **Namespaces** and wait for **Ready** before deploying.
 
 ## Create and deploy your Agent
 
