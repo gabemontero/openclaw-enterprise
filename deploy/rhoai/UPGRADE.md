@@ -231,3 +231,26 @@ stage a versioned successor Secret carrying the candidate Installation, set
 with `-- --candidate-values`. Keep the baseline `values.yaml` and
 `installation.yaml` unchanged; the helper switches the Helm reference and
 retains the original Secret for recovery.
+
+## Bump the pinned OpenShell release
+
+The image digests, the packaged chart, and the version references move
+together. Do not pair a newer image line with an older chart archive.
+
+1. Resolve the release commit with
+   `git ls-remote --tags https://github.com/opendatahub-io/openshell`. Fetch
+   the source archive by that commit, record its `sha256sum` beside the
+   `OPENSHELL_CHART_COMMIT` it replaces in the README, and package the chart
+   with the release's `version` and `appVersion`.
+2. Record the `odh-openshell-gateway`, `odh-openshell-sandbox`, and
+   `odh-openshell-supervisor` digests with
+   `skopeo inspect docker://quay.io/opendatahub/<repository>:<tag>`.
+3. Update the digests in
+   `manifests/openshift/openshell-gateway-values.yaml` and
+   `manifests/openshift/openshell-image-pins.yaml`, the chart pin in
+   `README.md`, and the `openshell-0.1.x.tgz` references in
+   `manifests/dashboard/README.md` and
+   `manifests/openshift/openshell-mtls/README.md`.
+4. Run the offline tests in `tests/`: the image-pins cross-check fails until
+   both pin files agree. Then render the manifests per
+   [Verification](README.md#verification).
