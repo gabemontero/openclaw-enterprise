@@ -1,5 +1,5 @@
-ARG BASE_IMAGE=registry.access.redhat.com/hi/nodejs:24@sha256:8f84afdcdfc1f7cef10608df5057148aee01cccaf68fb4dffe9f1ccb566227e7
-ARG BUILDER_IMAGE=registry.access.redhat.com/hi/nodejs:24-builder@sha256:89bcad790cfa31b5acdfd3a61a4f0696e917d6e7ed3da8d7ad46ef29cf8bccb0
+ARG BASE_IMAGE=registry.access.redhat.com/hi/nodejs:24@sha256:91ab0e159929b01e25a100b40af968145d8afd570fa2a032fe5db116ebf8150a
+ARG BUILDER_IMAGE=registry.access.redhat.com/hi/nodejs:24-builder@sha256:6893553cc9ff0cb4a5edc99c3099372bf9cca012c09da6de43cc259fd31bc86e
 
 # OpenClaw Enterprise (OCE) runtime image on Hummingbird.
 #
@@ -272,18 +272,6 @@ RUN --mount=type=bind,from=oce-source,source=/oce/deploy/runtime,target=/tmp/oce
 # Link a single chat-completions input to its server-assigned completion ID.
 RUN --mount=type=bind,from=oce-source,source=/oce/deploy/runtime,target=/tmp/oce-runtime \
     git apply /tmp/oce-runtime/openclaw-http-chat-input.patch
-# Report worker-local model calls and provider HTTP attempts to Gateway observers.
-# TODO: Remove when the OpenClaw pin includes openclaw/openclaw#210419
-RUN --mount=type=bind,from=oce-source,source=/oce/deploy/runtime,target=/tmp/oce-runtime \
-    git apply /tmp/oce-runtime/openclaw-worker-model-observations.patch
-# Attribute authenticated approval reviewers and bind verified node invoke call IDs.
-# TODO: Remove when the OpenClaw pin includes openclaw/openclaw#210400
-RUN --mount=type=bind,from=oce-source,source=/oce/deploy/runtime,target=/tmp/oce-runtime \
-    git apply /tmp/oce-runtime/openclaw-approval-reviewer-attribution.patch
-# Observe tool execution attempts and automatic exec reviews.
-# TODO: Remove when the OpenClaw pin includes openclaw/openclaw#210409
-RUN --mount=type=bind,from=oce-source,source=/oce/deploy/runtime,target=/tmp/oce-runtime \
-    git apply /tmp/oce-runtime/openclaw-tool-attempt-observations.patch
 
 # Run the bridge tests alongside the build using the same patched source.
 # Packaging mounts this stage so a failed test still blocks the runtime image.
