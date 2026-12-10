@@ -18,6 +18,7 @@ OpenAI-compatible model endpoint, start with
 For one person's Agents and model credentials, use a
 [dedicated Namespace](create-agent-in-dedicated-namespace.md).
 
+For a shared Agent, follow [Create Team Claw](create-team-claw.md).
 For team access, use the [OCE user onboarding plan](user-onboarding.md).
 
 The OCC Namespace ID and the Kubernetes tenant namespace are different values.
