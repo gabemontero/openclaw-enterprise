@@ -152,6 +152,12 @@ with their Principal ID.
 
 ## Prepare the backing namespace
 
+If your cluster has
+[automatic tenant preparation](../openshift/tenant-reconciler/README.md)
+and OCC created the backing namespace for a `*-claw` Namespace, wait for
+**Ready** in OCC. Then go to [Prepare the Agent Gateway](#prepare-the-agent-gateway).
+For other Namespaces, use the manual steps below.
+
 Use the ID shown under the Namespace name in OCC. Run these commands from the
 repository root with the target OpenShift cluster selected. Your OpenShift
 account needs permission to apply the tenant RoleBindings and label the backing

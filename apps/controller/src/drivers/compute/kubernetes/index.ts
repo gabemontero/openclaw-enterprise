@@ -6535,6 +6535,10 @@ export class KubernetesComputeDriver implements ComputeDriver {
       }
       if (!externallyManaged && !this.preprovisionedNamespace) {
         const desired = this.manifest("v1", "Namespace", name.name, ownership);
+        desired.metadata.annotations = {
+          ...desired.metadata.annotations,
+          "openclaw.dev/namespace-name": namespace.name,
+        };
         desired.metadata.labels = {
           ...desired.metadata.labels,
           ...this.executionNamespaceGatewayLabels(ownership.namespaceId),

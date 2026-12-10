@@ -275,6 +275,16 @@ async function waitForKubernetesNamespace(name: string) {
   );
 }
 
+export async function readManagedNamespaceName(namespaceId: string): Promise<string> {
+  return kubectl(
+    "get",
+    "namespace",
+    kubernetesNamespaceName(namespaceId),
+    "-o",
+    "jsonpath={.metadata.annotations.openclaw\\.dev/namespace-name}",
+  );
+}
+
 export async function grantTenantAccess(context: TestContext, namespaceId: string) {
   // Kubernetes namespace creation succeeds before tenant resources can be reconciled;
   // this mirrors the operator-owned RoleBinding handoff required by the real driver.

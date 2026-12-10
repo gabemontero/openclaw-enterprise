@@ -10,15 +10,17 @@ If you need your own Namespace and **Create Namespace** is missing from the
 
 1. Sign in through **Continue with Keycloak** to pick up the creator grant.
 2. Open **Namespaces → Create Namespace** and enter a unique name, for
-   example `alex-agents`. By creating the Namespace under your own account,
-   you receive the configured Owner Role throughout that Namespace.
-3. On **Namespaces**, copy the ID under your new Namespace's name. OCC
-   creates the backing OpenShift namespace. If you already have OpenShift
-   access to add RoleBindings and label namespaces, use your OpenShift
-   kubeconfig to [prepare it yourself](dedicated-namespaces.md#prepare-the-backing-namespace).
-   Otherwise, send the ID to your OpenShift administrator.
-4. Refresh **Namespaces** in your own OCC session and wait for **Ready**
-   before deploying.
+   example `alex-claw`. Create it under your own account to get the configured
+   Owner Role in that Namespace. OCC creates the backing OpenShift namespace.
+3. If your cluster has
+   [automatic tenant preparation](../openshift/tenant-reconciler/README.md),
+   use a name that ends in `-claw`. The reconciler prepares the backing
+   namespace on its next run. For manual preparation, copy the Namespace ID.
+   Use your OpenShift kubeconfig to
+   [prepare it yourself](dedicated-namespaces.md#prepare-the-backing-namespace)
+   if you can add RoleBindings and label namespaces. Otherwise, send the ID
+   to your OpenShift administrator.
+4. Refresh **Namespaces** in OCC and wait for **Ready** before deploying.
 
 ## Create and deploy your Agent
 
