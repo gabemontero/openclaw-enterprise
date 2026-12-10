@@ -1,7 +1,7 @@
 ---
 created: 2026-08-25
-updated: 2026-12-10
-last_updated_session: authoring-run/ea3baf1b-71c0-43f0-8d12-cf990cee040f
+updated: 2026-11-23
+last_updated_session: authoring-run/cf4336a8-7bdc-4a0b-bdae-84b275c7b44a
 ---
 
 # Existing Kubernetes Namespace Placement Flow
@@ -74,13 +74,6 @@ selected bundled Kubernetes Compute Driver; Docker or external
 Compute selections reject it with `409`. OCC persists the exact physical name
 with its generated platform Namespace ID before queuing worker provisioning.
 Partial database uniqueness prevents simultaneous active claims for the same name.
-
-For an OCC-managed Namespace, `KubernetesComputeDriver.ensureNamespace` writes
-the display name to `openclaw.dev/namespace-name` on the backing Kubernetes
-namespace before it checks tenant permissions. The optional OpenShift tenant
-reconciler checks for the annotation and the ownership metadata before
-preparing the backing namespace. The adoption path does not write this
-annotation.
 
 ### 2. Reauthorize and bind the exact external namespace
 
@@ -229,10 +222,6 @@ complete-deletion lifecycle.
 [keep this for the user to add notes. do not change between edits]
 
 ## Changelog
-
-- 2026-12-10 15:18: Trace preparation for all OCC-managed Namespace names. (authoring-run/ea3baf1b-71c0-43f0-8d12-cf990cee040f - ec1f9df80bccc6f301c16d7c7032bb9917dcc105)
-
-- 2026-12-10 15:12: Trace the managed Namespace name used for optional tenant preparation. (authoring-run/853a595a-ad55-4123-ac3c-f59a873dd40a - 7ddbe5f50dcc88b892ab872035bb02ace0111707)
 
 - 2026-11-23 15:30: Verify the marked tenant before retrying a failed selection. (authoring-run/cf4336a8-7bdc-4a0b-bdae-84b275c7b44a - 17c71bd601a523a0606797f89f741dbaa1dc00ce)
 

@@ -11,11 +11,15 @@ spec:
         operations: [CREATE, UPDATE]
         resources: [namespaces]
   matchConditions:
-    - name: reconciler-or-named-tenant
+    - name: reconciler-or-managed-namespace
       expression: >-
         request.userInfo.username == 'system:serviceaccount:openclaw-system:oce-tenant-reconciler' ||
-        (has(object.metadata.annotations) && 'openclaw.dev/namespace-name' in object.metadata.annotations) ||
-        (oldObject != null && has(oldObject.metadata.annotations) && 'openclaw.dev/namespace-name' in oldObject.metadata.annotations)
+        (object.metadata.name.matches('^oce-[0-9a-f]{15}$') &&
+        ((has(object.metadata.annotations) && 'openclaw.dev/namespace-id' in object.metadata.annotations &&
+          !('openclaw.dev/namespace-lifecycle' in object.metadata.annotations)) ||
+         (oldObject != null && has(oldObject.metadata.annotations) &&
+          'openclaw.dev/namespace-id' in oldObject.metadata.annotations &&
+          !('openclaw.dev/namespace-lifecycle' in oldObject.metadata.annotations))))
   variables:
     - name: reconciler
       expression: request.userInfo.username == 'system:serviceaccount:openclaw-system:oce-tenant-reconciler'
@@ -29,9 +33,10 @@ spec:
       expression: 'oldObject != null && has(oldObject.metadata.annotations) ? oldObject.metadata.annotations : {}'
     - name: eligibility
       expression: >-
-        'openclaw.dev/namespace-name' in variables.annotations &&
+        object.metadata.name.matches('^oce-[0-9a-f]{15}$') &&
         !('openclaw.dev/namespace-lifecycle' in variables.annotations) &&
         'openclaw.dev/namespace-id' in variables.annotations &&
+        variables.annotations['openclaw.dev/namespace-id'].matches('^ns_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') &&
         'app.kubernetes.io/managed-by' in variables.labels &&
         variables.labels['app.kubernetes.io/managed-by'] == 'openclaw-enterprise' &&
         'openclaw.dev/namespace' in variables.labels &&
@@ -40,7 +45,7 @@ spec:
   validations:
     - expression: >-
         request.userInfo.username == 'system:serviceaccount:openclaw-system:openclaw-enterprise-worker' ||
-        ['openclaw.dev/namespace-name', 'openclaw.dev/namespace-id', 'openclaw.dev/namespace-lifecycle'].all(k,
+        ['openclaw.dev/namespace-id', 'openclaw.dev/namespace-lifecycle'].all(k,
           (k in variables.annotations) == (k in variables.oldAnnotations) &&
           (!(k in variables.annotations) || variables.annotations[k] == variables.oldAnnotations[k])) &&
         ['openclaw.dev/namespace', 'app.kubernetes.io/managed-by'].all(k,
@@ -97,9 +102,10 @@ spec:
         'openclaw-enterprise-api-configuration': 'oce-openclaw-tenant-configuration'}
   validations:
     - expression: >-
-        'openclaw.dev/namespace-name' in variables.annotations &&
+        namespaceObject != null && namespaceObject.metadata.name.matches('^oce-[0-9a-f]{15}$') &&
         !('openclaw.dev/namespace-lifecycle' in variables.annotations) &&
         'openclaw.dev/namespace-id' in variables.annotations &&
+        variables.annotations['openclaw.dev/namespace-id'].matches('^ns_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') &&
         'app.kubernetes.io/managed-by' in variables.labels &&
         variables.labels['app.kubernetes.io/managed-by'] == 'openclaw-enterprise' &&
         'openclaw.dev/namespace' in variables.labels &&

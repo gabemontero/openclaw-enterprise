@@ -43,7 +43,6 @@ import {
   type KubernetesFixtureAgent,
 } from "../helpers/postgres-platform-state.ts";
 import { jsonLines } from "../helpers/json-lines.ts";
-import { readManagedNamespaceName } from "../helpers/postgres-platform-kubernetes.ts";
 import { stopProcess } from "../helpers/stop-process.mjs";
 import { servedAs } from "../helpers/agent-identity.ts";
 
@@ -193,9 +192,6 @@ stateCase(
     assert.equal(denied.code, "NAMESPACE_INCOMPLETE");
     assert.equal(denied.result, "pending");
     assert.ok(typeof denied.workId === "string" && denied.workId.length > 0);
-
-    // Cluster automation needs to select the backing namespace before it creates tenant bindings.
-    assert.equal(await readManagedNamespaceName(namespace.data.id), namespace.data.name);
 
     // Stop after the deferral commits so the replacement must pick up the original work.
     await stopProcess(initialWorker.child, { graceMs: 15_000 });

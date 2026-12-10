@@ -1,9 +1,10 @@
+import argparse
 import hashlib
 import json
 import re
 import ssl
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
@@ -66,11 +67,31 @@ def is_eligible(namespace):
         namespace.get("status", {}).get("phase") == "Active"
         and not metadata.get("deletionTimestamp")
         and "openclaw.dev/namespace-lifecycle" not in annotations
-        and "openclaw.dev/namespace-name" in annotations
         and labels.get("app.kubernetes.io/managed-by") == "openclaw-enterprise"
         and labels.get("openclaw.dev/namespace") == namespace_id
         and metadata["name"] == backing_name
     )
+
+
+def verify_existing(kubernetes_file, occ_file):
+    namespaces = json.loads(Path(kubernetes_file).read_text())["items"]
+    occ_namespaces = json.loads(Path(occ_file).read_text())
+    managed_ids = {
+        namespace["id"]
+        for namespace in occ_namespaces
+        if namespace.get("existingNamespace") is None and namespace["status"] != "deleting"
+    }
+    unverified = [
+        namespace["metadata"]["name"]
+        for namespace in namespaces
+        if is_eligible(namespace)
+        and namespace["metadata"]["annotations"]["openclaw.dev/namespace-id"] not in managed_ids
+    ]
+    if unverified:
+        print("Could not verify these backing namespaces against OCC: " + ", ".join(sorted(unverified)))
+        return 1
+    print("Existing eligible backing namespaces match managed OCC Namespace IDs.")
+    return 0
 
 
 def reconcile(api, namespace, gateway_label):
@@ -92,6 +113,12 @@ def reconcile(api, namespace, gateway_label):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verify-existing", nargs=2, metavar=("KUBERNETES_NAMESPACES", "OCC_NAMESPACES"))
+    options = parser.parse_args()
+    if options.verify_existing:
+        return verify_existing(*options.verify_existing)
+
     api = Kubernetes()
     gateway = api.request("/apis/gateway.networking.k8s.io/v1/namespaces/openclaw-system/gateways/oce-agent-gateways")
     listener = next(listener for listener in gateway["spec"]["listeners"] if listener["name"] == "https")
@@ -113,6 +140,6 @@ def main():
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (HTTPError, URLError, TimeoutError, ValueError, KeyError, StopIteration) as error:
+    except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
         print(f"Tenant reconciliation failed: {error}")
         raise SystemExit(1) from None
