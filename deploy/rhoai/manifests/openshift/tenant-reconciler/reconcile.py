@@ -66,7 +66,7 @@ def is_eligible(namespace):
         namespace.get("status", {}).get("phase") == "Active"
         and not metadata.get("deletionTimestamp")
         and "openclaw.dev/namespace-lifecycle" not in annotations
-        and annotations.get("openclaw.dev/namespace-name", "").endswith("-claw")
+        and "openclaw.dev/namespace-name" in annotations
         and labels.get("app.kubernetes.io/managed-by") == "openclaw-enterprise"
         and labels.get("openclaw.dev/namespace") == namespace_id
         and metadata["name"] == backing_name

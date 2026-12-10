@@ -30,7 +30,6 @@ spec:
     - name: eligibility
       expression: >-
         'openclaw.dev/namespace-name' in variables.annotations &&
-        variables.annotations['openclaw.dev/namespace-name'].endsWith('-claw') &&
         !('openclaw.dev/namespace-lifecycle' in variables.annotations) &&
         'openclaw.dev/namespace-id' in variables.annotations &&
         'app.kubernetes.io/managed-by' in variables.labels &&
@@ -49,7 +48,7 @@ spec:
           (!(k in variables.labels) || variables.labels[k] == variables.oldLabels[k]))
       message: OCC's worker owns the backing namespace identity markers.
     - expression: '!variables.reconciler || variables.eligibility'
-      message: The reconciler can prepare only OCC-managed claw namespaces.
+      message: The reconciler can prepare only OCC-managed namespaces.
     - expression: >-
         !variables.reconciler ||
         (oldObject != null && variables.annotations == variables.oldAnnotations && object.spec == oldObject.spec &&
@@ -99,7 +98,6 @@ spec:
   validations:
     - expression: >-
         'openclaw.dev/namespace-name' in variables.annotations &&
-        variables.annotations['openclaw.dev/namespace-name'].endsWith('-claw') &&
         !('openclaw.dev/namespace-lifecycle' in variables.annotations) &&
         'openclaw.dev/namespace-id' in variables.annotations &&
         'app.kubernetes.io/managed-by' in variables.labels &&
@@ -107,7 +105,7 @@ spec:
         'openclaw.dev/namespace' in variables.labels &&
         variables.labels['openclaw.dev/namespace'] == variables.annotations['openclaw.dev/namespace-id'] &&
         !has(namespaceObject.metadata.deletionTimestamp)
-      message: The reconciler can prepare only OCC-managed claw namespaces.
+      message: The reconciler can prepare only OCC-managed namespaces.
     - expression: >-
         (object.metadata.name in variables.roles &&
         object.roleRef.apiGroup == 'rbac.authorization.k8s.io' && object.roleRef.kind == 'ClusterRole' &&

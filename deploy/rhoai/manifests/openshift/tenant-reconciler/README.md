@@ -1,8 +1,8 @@
-# Automate preparation for OCC-managed claw Namespaces
+# Automate preparation for OCC-managed Namespaces
 
-Enable this add-on on an OpenShift development cluster to prepare backing
-namespaces for OCC Namespace names that end in `-claw`. It checks once per
-minute. It applies the four
+Enable this add-on on an OpenShift development cluster to prepare every backing
+namespace that OCC creates and manages. It checks once per minute and applies
+the four
 [tenant RoleBindings](../../agents/dedicated-namespaces.md#prepare-the-backing-namespace)
 and sets the label required by the private Gateway's HTTPS listener.
 
@@ -48,8 +48,9 @@ oc -n openclaw-system logs "job/$job"
 If a Namespace stays **Provisioning**, check the Job logs and the backing
 namespace's `openclaw.dev/namespace-name` annotation. Use
 [manual preparation](../../agents/dedicated-namespaces.md#prepare-the-backing-namespace)
-for Namespaces without the annotation, with another suffix, or backed by an
-existing OpenShift namespace selected during creation.
+for Namespaces backed by an existing OpenShift namespace selected during
+creation. For an OCC-managed Namespace without the annotation, use manual
+preparation until the updated worker reconciles its backing namespace.
 
 ## Disable the reconciler
 

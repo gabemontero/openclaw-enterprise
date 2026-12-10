@@ -14,8 +14,8 @@ If you need your own Namespace and **Create Namespace** is missing from the
    Owner Role in that Namespace. OCC creates the backing OpenShift namespace.
 3. If your cluster has
    [automatic tenant preparation](../openshift/tenant-reconciler/README.md),
-   use a name that ends in `-claw`. The reconciler prepares the backing
-   namespace on its next run. For manual preparation, copy the Namespace ID.
+   the reconciler prepares the backing namespace on its next run. For manual
+   preparation, copy the Namespace ID.
    Use your OpenShift kubeconfig to
    [prepare it yourself](dedicated-namespaces.md#prepare-the-backing-namespace)
    if you can add RoleBindings and label namespaces. Otherwise, send the ID

@@ -1,7 +1,7 @@
 ---
 created: 2026-08-25
 updated: 2026-12-10
-last_updated_session: authoring-run/853a595a-ad55-4123-ac3c-f59a873dd40a
+last_updated_session: authoring-run/ea3baf1b-71c0-43f0-8d12-cf990cee040f
 ---
 
 # Existing Kubernetes Namespace Placement Flow
@@ -78,8 +78,9 @@ Partial database uniqueness prevents simultaneous active claims for the same nam
 For an OCC-managed Namespace, `KubernetesComputeDriver.ensureNamespace` writes
 the display name to `openclaw.dev/namespace-name` on the backing Kubernetes
 namespace before it checks tenant permissions. The optional OpenShift tenant
-reconciler uses the name and ownership metadata to select managed Namespaces
-whose names end in `-claw`. The adoption path does not write this annotation.
+reconciler checks for the annotation and the ownership metadata before
+preparing the backing namespace. The adoption path does not write this
+annotation.
 
 ### 2. Reauthorize and bind the exact external namespace
 
@@ -228,6 +229,8 @@ complete-deletion lifecycle.
 [keep this for the user to add notes. do not change between edits]
 
 ## Changelog
+
+- 2026-12-10 15:18: Trace preparation for all OCC-managed Namespace names. (authoring-run/ea3baf1b-71c0-43f0-8d12-cf990cee040f - ec1f9df80bccc6f301c16d7c7032bb9917dcc105)
 
 - 2026-12-10 15:12: Trace the managed Namespace name used for optional tenant preparation. (authoring-run/853a595a-ad55-4123-ac3c-f59a873dd40a - 7ddbe5f50dcc88b892ab872035bb02ace0111707)
 
