@@ -4,7 +4,7 @@
   "executable": "rhdh",
   "runtimeDirectory": "/usr/local/lib/oce/plugins/rhdh",
   "skill": "rhdh",
-  "skillSha256": "0529cc7455b7d8d6a9b7a3bf4a8312bbfbafc3f8824f5b7448d23b938f96c023",
+  "skillSha256": "6b1dce5df1d46b14e1525e39919a467320cdc3995f51bac1b259f9d45a9836d4",
   "operationsSha256": "0cc4276f1c1bfe59f9ed92d24ae9f7a3213d944d363a57a4306142aa03244dbc",
   "placement": {
     "harnessId": "openclaw",

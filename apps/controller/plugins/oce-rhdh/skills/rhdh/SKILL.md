@@ -16,12 +16,12 @@ requests.
 
 Two scripts are installed below in this skill:
 
-- `rhdh-catalog` reads the catalog. It is read-only.
-- `rhdh-publish` opens a pull request with generated documentation.
+- `rhdh catalog` reads the catalog. It is read-only.
+- `rhdh publish` opens a pull request with generated documentation.
 
 Credential rules:
 
-- `RHDH_TOKEN` is provisioned for the `rhdh-catalog` command through the
+- `RHDH_TOKEN` is provisioned for the `rhdh catalog` command through the
   managed plugin wrapper. Never assign or export `RHDH_TOKEN` yourself, and
   never read or print its value. If the command reports a missing token,
   state that the credential is unavailable instead of working around it.
@@ -34,14 +34,14 @@ Read one entity. Kind, namespace, and name are case-sensitive. Query first
 when a value is unknown. Do not guess values.
 
 ```sh
-rhdh-catalog get --kind Component --namespace default --name payments-api
+rhdh catalog get --kind Component --namespace default --name payments-api
 ```
 
 List entities with filters. Request only the fields the task needs. Use
 `limit` and page through large results.
 
 ```sh
-rhdh-catalog query --filter kind=Component --filter spec.type=service --fields metadata.name,spec.owner
+rhdh catalog query --filter kind=Component --filter spec.type=service --fields metadata.name,spec.owner
 ```
 
 ## Blast radius
@@ -55,7 +55,7 @@ dependency or upgrade analysis, collect these items for each affected entity:
 3. The owner of every related entity.
 
 ```sh
-rhdh-catalog relations --kind Component --namespace default --name payments-api
+rhdh catalog relations --kind Component --namespace default --name payments-api
 ```
 
 The command returns the entity's `relations` array. Each entry has a `type`
@@ -86,12 +86,12 @@ marketing copy.
 4. Run `mkdocs build --strict` when MkDocs is available. Fix warnings that
    report broken links or missing files. When MkDocs is not available, state
    in the pull request that the build was not validated.
-5. Publish with `rhdh-publish`. Never push directly to a protected branch.
+5. Publish with `rhdh publish`. Never push directly to a protected branch.
    Never commit to the default branch. The `GITHUB_TOKEN` environment
    variable holds the repository credential for the pull request.
 
 ```sh
-rhdh-publish --repo my-org/payments-api --branch docs/regen-manual --title "docs: regenerate maintainer manual"
+rhdh publish --repo my-org/payments-api --branch docs/regen-manual --title "docs: regenerate maintainer manual"
 ```
 
 ## After merge — how RHDH builds the site
@@ -190,13 +190,13 @@ catalog for the context.
     export RHDH_TOKEN=$(cat /sandbox/enterprise/rhdh/token)
 
     # list entities (filter: kind, spec.type, metadata.name, ...)
-    rhdh-catalog query --filter kind=Component --fields metadata.name,spec.owner
+    rhdh catalog query --filter kind=Component --fields metadata.name,spec.owner
 
     # one entity in full
-    rhdh-catalog get --kind Component --namespace default --name payments-api
+    rhdh catalog get --kind Component --namespace default --name payments-api
 
     # its relations (dependsOn, ownedBy, ...)
-    rhdh-catalog relations --kind Component --namespace default --name payments-api
+    rhdh catalog relations --kind Component --namespace default --name payments-api
 
 The token authenticates as the subject `oce-agent`. It permits exactly
 what the portal's RBAC policies allow. A 401 means the token was

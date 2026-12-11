@@ -1,16 +1,32 @@
-#!/usr/bin/env bash
-# OCE plugin entrypoint generated from JslYoon/openclaw-rhdh-plugin.
-# Dispatches to the repository's rhdh-catalog and rhdh-publish scripts.
-set -euo pipefail
-dir="$(cd "$(dirname "$0")" && pwd)"
-export RHDH_BASE_URL="${RHDH_BASE_URL:-https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com}"
-if [ "${1:-}" = catalog ] && [ -z "${RHDH_TOKEN:-}" ]; then
-  printf 'rhdh: RHDH_TOKEN is not provisioned in this session.\n' >&2
-  printf 'The credential is delivered only to the managed plugin command context.\n' >&2
-  exit 2
-fi
-case "${1:-}" in
-  catalog) shift; exec "$dir/rhdh-catalog" "$@" ;;
-  publish) shift; exec "$dir/rhdh-publish" "$@" ;;
-  *) printf 'Usage: rhdh catalog <get|query|relations> [options]\n       rhdh publish [options]\n' >&2; exit 2 ;;
-esac
+#!/usr/local/bin/node
+// Provisioned by the OCE harness: the reviewed release owns one fixed
+// credential environment name; the placeholder is swapped by the sandbox
+// credential middleware on the wire.
+const fs = require("node:fs");
+const path = require("node:path");
+const dir = __dirname;
+const release = JSON.parse(fs.readFileSync(path.join(dir, "..", "ai.openclaw.oce", "release.json")));
+const env = Object.values(release.credentials)[0].delivery.env;
+const dispatcher = path.join(dir, "rhdh-dispatch");
+delete process.env[env];
+try {
+  const data = JSON.parse(process.env.OPENCLAW_WORKER_TOOL_DATA ?? "{}");
+  delete process.env.OPENCLAW_WORKER_TOOL_DATA;
+  const binding = JSON.parse(data.cliCredentialPlaceholders ?? "{}")[env];
+  if (binding !== undefined) {
+    const match =
+      typeof binding.placeholder === "string" &&
+      /^openshell:resolve:env:s[0-9a-f]{64}_([A-Z][A-Z0-9_]*)$/.exec(binding.placeholder);
+    if (!match || match[1] !== binding.providerKey) {
+      throw new Error();
+    }
+    process.env[env] = binding.placeholder;
+  }
+} catch {
+  process.stderr.write("Invalid managed CLI credential placeholder.\n");
+  process.exit(2);
+}
+require("node:child_process").execFileSync(dispatcher, process.argv.slice(2), {
+  stdio: "inherit",
+  env: process.env,
+});
