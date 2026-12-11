@@ -1,16 +1,94 @@
-# Give a user a dedicated Namespace
+<a id="give-a-user-a-dedicated-namespace"></a>
+<a id="create-an-agent-in-a-dedicated-namespace"></a>
 
-Use a dedicated OpenClaw Control Plane (OCC) Namespace to keep one person's
-Agents, Configurations, and model credentials in a separate backing Kubernetes
-namespace. An Installation administrator sets up the Namespace and its IAM
-grants. The person uses their own non-administrator account to create and
-operate Agents. The tenant RoleBindings give OCC's service accounts access
-to the backing namespace.
+# Let existing users create and own Namespaces
 
-The Namespace policy API grants access to existing resources. Agent creation
-requires a Namespace-wide grant, which the administrator configures in the
-Installation startup configuration. The Console also provides no way to
-transfer Namespace ownership or add an existing account to a Group.
+Set up the creator group once in the OpenClaw Control Plane (OCC). After setup,
+teammates sign in with Keycloak and receive the Owner Role in each Namespace they
+create. The OpenShift administrator prepares the backing Kubernetes namespace
+when OCC creates it.
+
+<a id="let-existing-users-create-their-own-namespace"></a>
+
+## Configure self-service Namespace creation
+
+### 1. Sign in as the OCC administrator
+
+Sign in to OCC with the Installation administrator account. Confirm each
+teammate in the creator group has an OCC account. For any account that still
+needs Keycloak sign-in, [attach its Keycloak identity](../../../../docs/guides/deploy/oidc-sign-in.md#attach-and-detach)
+and have the teammate verify sign-in.
+
+### 2. Grant Namespace creation to the teammates
+
+The OpenShift administrator sets up creator access once for the intended group.
+
+1. In the saved `installation.yaml`, merge the `namespace_creator` Role and
+   Group binding below with the existing `iam` settings.
+
+   ```yaml
+   iam:
+     roles:
+       - id: namespace_creator
+         permissions: [namespace:create]
+     roleBindings:
+       - group: namespace-creators
+         role: namespace_creator
+         scope: installation
+   ```
+
+   The Installation scope lets members request new Namespaces. The Role grants
+   only `namespace:create`.
+
+2. Set `iam.ownerRole` to the configured Owner Role. Use `owner` from the
+   [IAM configuration example](../../../../docs/reference/authorization/default-users.md#installation-iam-configuration)
+   when you need to define it. The Role grants access in the Namespace the
+   teammate creates, including access to Presets and Credential Sources. Keep
+   `configuration:read`, `configuration:update`, `agent:update`,
+   `agent:deploy`, and `agent_revision:read` for configuration changes and
+   deployment. Keep `agent:manage_policy`, `sandbox_policy:read`, and
+   `sandbox_policy:update` for network rules, and `agent:administer` for
+   **Open Agent UI**. Review existing Owner bindings before changing their Role.
+3. In Keycloak, put the intended teammates in a group and
+   [include its full path in the signed ID token](../../../../docs/guides/deploy/oidc-keycloak.md#create-the-oce-client).
+   Configure [OIDC group enrollment](../../../../docs/reference/authentication/team-enrollment.md#select-admission-and-initial-access)
+   in the OCC Helm values. This example uses the `/oce-namespace-creators`
+   Keycloak group. Merge it into the provider's existing settings.
+
+   ```yaml
+   auth:
+     oidc:
+       scopes: openid
+       enrollment:
+         admission:
+           groupsClaim: groups
+           anyOf: [/oce-namespace-creators]
+         createAccount:
+           enabled: false
+         groupIds: [group_config_namespace-creators]
+   ```
+
+   For this setup, the dedicated client supplies `groups` in the ID token and
+   the OCC accounts are already linked. The explicit `openid` scope keeps the
+   request within what the client accepts when enrollment is enabled.
+
+   Every account admitted by this provider receives the creator Group at
+   sign-in. To make Namespace creation available to all OCC teammates, add
+   them to the Keycloak group. Check membership before enabling this policy
+   because the group requirement also applies to existing users' sign-ins.
+   Members can create more than one Namespace.
+
+4. [Roll out the Installation configuration](../../../../docs/guides/deploy/production-installation-changes.md)
+   and the [OIDC settings](../../../../docs/guides/deploy/oidc-sign-in.md#configure-the-chart).
+   Ask a teammate to sign in again and verify that **Namespaces → Create
+   Namespace** is available.
+
+<a id="3-sign-in-as-yourself-and-create-the-namespace"></a>
+<a id="4-create-and-deploy-your-agent"></a>
+<a id="5-manage-your-agent"></a>
+
+Share [Create an Agent in a dedicated Namespace](create-agent-in-dedicated-namespace.md)
+with teammates after you verify creator access.
 
 ## Create a Namespace for a new OCC account
 
@@ -20,11 +98,10 @@ transfer Namespace ownership or add an existing account to a Group.
    permissions from the
    [IAM configuration example](../../../../docs/reference/authorization/default-users.md#installation-iam-configuration).
    Omit `agent:administer` and `namespace:delete` from this Namespace-wide
-   Role. Keep `namespace:read`, `agent:create`, `agent:operate`, and the other
-   permissions the person needs to manage Agents, Configuration, and model
-   credentials. Bind the Role to a Group in the intended Namespace. For a
-   Namespace named `alex-agents`, add this entry under `iam.roleBindings` and
-   preserve the other entries.
+   Role. Keep the permissions for editing Configurations, deploying Agents,
+   managing policies, and using model credentials. Bind the Role to a Group in
+   the intended Namespace. For `alex-agents`, add this entry under
+   `iam.roleBindings` and preserve the other entries.
 
    ```yaml
    - group: alex-agents-owner
@@ -47,22 +124,25 @@ transfer Namespace ownership or add an existing account to a Group.
 5. Remove `alex-agents-owner` from `iam.defaultUserGroups` and roll out the
    configuration again. Keep its Role and Namespace binding. The user keeps
    their membership and future accounts skip the dedicated Group.
-6. Have the person sign in with their regular account, select the ready
-   Namespace, and choose [**Agents → Create Agent**](../../../../docs/guides/topics/agent-presets.md#use-it-in-the-console).
-   Register or select a model credential in that Namespace, create the Agent,
-   and deploy it to verify access.
+6. Have the person sign in with their own account, select the ready Namespace,
+   and follow [Create and deploy your Agent](create-agent-in-dedicated-namespace.md#create-and-deploy-your-agent).
+   Grant native administration as described below before they check **Open
+   Agent UI**. Have them follow [Manage your Agent](create-agent-in-dedicated-namespace.md#manage-your-agent).
 
-For an existing OCC account, use [OIDC group enrollment](../../../../docs/reference/authentication/team-enrollment.md#select-admission-and-initial-access)
-to add the intended member to the configured Group. Select this Group in the
-enrollment policy only if all identities admitted by that policy can access
-the Namespace. Changing `iam.defaultUserGroups` does not update existing accounts.
+For an existing OCC account in an administrator-created Namespace, use
+[OIDC group enrollment](../../../../docs/reference/authentication/team-enrollment.md#select-admission-and-initial-access)
+to add the intended member to its dedicated Group. Every identity admitted
+by that policy receives the Group's grants. Use
+[the self-service path](#let-existing-users-create-their-own-namespace) when
+each admitted teammate needs a Namespace of their own.
 
 ### Give the person native administration of the Agent
 
 Use [the Owner Role setup](user-onboarding.md#give-creators-native-administration-of-their-agents)
 to grant `agent:administer` automatically on Agents the person creates in an
 administrator-created Namespace. OCC delegates `operator.admin` when the person
-selects **Open Agent UI**.
+selects **Open Agent UI**. To grant native access per Agent, use an Owner Role
+without `agent:administer` and share each Agent separately.
 
 Have the person create the Agent with their regular account so OCC assigns
 the Owner binding to that Principal. Verify **Open Agent UI** on the intended
@@ -70,39 +150,52 @@ Agent. For an existing Agent whose owner lacks the grant, use
 [**Access → Share Agent**](../../../../docs/guides/console/agent-sharing.md)
 with their Principal ID.
 
-## Let existing users create their own Namespace
-
-Use the `namespace_creator` and `owner` Roles from the
-[IAM configuration example](../../../../docs/reference/authorization/default-users.md#installation-iam-configuration).
-Set `ownerRole: owner` and bind `namespace_creator` at Installation scope to
-the chosen creator Group. The member who creates a Namespace receives the
-Owner Role across that Namespace. Members can create multiple Namespaces.
-If this Installation requires native administration on individual Agents,
-omit `agent:administer` from the Owner Role and use **Share Agent** for each
-Agent. Before changing the Role, review existing bindings and grant exact
-replacement access where needed.
-
-For existing Keycloak accounts, use
-[OIDC group enrollment](../../../../docs/reference/authentication/team-enrollment.md#select-admission-and-initial-access)
-with an admission claim that matches the intended members and a `groupIds`
-entry for the configured creator Group. For example, use
-`group_config_namespace-creators` for a configured Group named `namespace-creators`.
-Every identity admitted under that policy receives the selected Groups at sign-in.
-Have each member sign in through OIDC again, [create their Namespace in OCC](../../../../docs/guides/console/create-namespace.md),
-and ask the operator to prepare its backing namespace. Once ready, the member
-can select it and choose **Agents → Create Agent**.
-
 ## Prepare the backing namespace
 
-From an administrator shell with the correct cluster selected, set the
-server-assigned OCC Namespace ID and run the tenant grant helper as soon as OCC
-creates the backing namespace.
+If your cluster has
+[automatic tenant preparation](../openshift/tenant-reconciler/README.md)
+and OCC created the backing namespace, wait for **Ready** in OCC. Then go to
+[Prepare the Agent Gateway](#prepare-the-agent-gateway).
+For other Namespaces, use the manual steps below.
+
+Use the ID shown under the Namespace name in OCC. Run these commands from the
+repository root with the target OpenShift cluster selected. Your OpenShift
+account needs permission to apply the tenant RoleBindings and label the backing
+namespace. Use your own OCC account to check readiness in the Console.
 
 ```bash
+oc config current-context
 export OCC_NAMESPACE='<OCC Namespace ID>'
 deploy/rhoai/scripts/grant-tenant-access
-deploy/rhoai/bin/occ namespace get "$OCC_NAMESPACE"
 ```
 
-Wait for `ready` before deploying an Agent. Model credentials and their grants
-are selected within the Namespace that will run the Agent.
+The helper creates four RoleBindings in the backing namespace. Both OCC
+ServiceAccounts are in `openclaw-system`.
+
+| OCC ServiceAccount           | ClusterRole                         |
+| ---------------------------- | ----------------------------------- |
+| `openclaw-enterprise-worker` | `oce-openclaw-tenant-worker`        |
+| `openclaw-enterprise-api`    | `oce-openclaw-gateway-observer`     |
+| `openclaw-enterprise-api`    | `oce-openclaw-tenant-api`           |
+| `openclaw-enterprise-api`    | `oce-openclaw-tenant-configuration` |
+
+Set `TENANT_NAMESPACE` to the Kubernetes namespace name in parentheses in the
+helper's `Tenant grants ready` output. Keep `OCC_NAMESPACE` set to the OCC ID.
+
+```bash
+export TENANT_NAMESPACE='<Kubernetes namespace printed by the helper>'
+```
+
+[Label the backing namespace for private routing](README.md#label-the-backing-namespace-for-private-routing).
+Then refresh **Namespaces** in OCC and wait for **Ready** before deploying.
+
+## Prepare the Agent Gateway
+
+After the teammate sends the Agent ID, use the
+[ServiceAccount names derived from the Agent ID](README.md#create-the-configuration-and-agent)
+and set `GATEWAY_NAMESPACE` to the Agent's backing Kubernetes namespace.
+[Admit the Gateway](README.md#admit-the-agent-gateway) before the teammate deploys.
+
+If the Installation uses per-Agent browser endpoints, follow
+[Publish the Agent's browser endpoint](native-admin.md#publish-the-agents-admin-endpoint)
+for the new Agent after OCC assigns its ID.

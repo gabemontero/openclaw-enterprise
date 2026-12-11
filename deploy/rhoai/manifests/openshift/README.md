@@ -13,6 +13,7 @@ deploy/rhoai/manifests/openshift/
 ├── overlays/test/                 Test profile, with a Kustomization for each stage
 ├── openshell-git/                 Optional service-CA resources for protected Git
 ├── openshell-mtls/                mTLS gateway profile and dashboard values
+├── tenant-reconciler/             opt-in setup for OCC-managed Namespaces
 └── ../../scripts/                 prepare-kustomize, verify-images, resolve-images, grant-tenant-access
 ```
 
@@ -62,6 +63,11 @@ Example hostnames, network addresses, and `${VARIABLE}` values need private
 deployment overrides. Review the storage class and operator pins against the
 target cluster. Private stage directories use mode `0700` and their files mode
 `0600`; do not commit private patches or rendered credentials.
+
+## Automate tenant preparation
+
+After you enable private routing, a cluster administrator can
+[enable automatic preparation for OCC-managed Namespaces](tenant-reconciler/README.md).
 
 ## Enable private Agent routing
 

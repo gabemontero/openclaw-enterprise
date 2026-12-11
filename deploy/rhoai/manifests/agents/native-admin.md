@@ -46,10 +46,15 @@ value silently applies the objects in the current context's project, not in
 
 ## Publish the Agent's browser endpoint
 
+If the Installation uses per-Agent ingress, an OpenShift cluster administrator
+publishes each Agent's hostname once. Do this before users select **Open Agent UI**
+or **Open chat**. The Ingress sends browser traffic to the OCC API, which checks
+the user's Agent permissions.
+
 Sign in to OCC as an Installation administrator. Follow
 [Configure each Agent](../../../../docs/guides/deploy/native-admin.md#configure-each-agent)
 to read the Agent's native access status. Use its exact `data.host` for the
-OpenShift Ingress and certificate:
+OpenShift Ingress and certificate.
 
 ```bash
 export ENDPOINT_HOST='<hostname from the Agent native access status>'
@@ -63,6 +68,11 @@ done
 oc -n openclaw-system wait --for=condition=Ready \
   certificate/"$ENDPOINT_NAME" --timeout=5m
 ```
+
+Check that OpenShift admits the Route for `ENDPOINT_HOST` and the certificate is
+**Ready**. The Console can show the launcher as soon as the Agent is serving.
+If the browser shows OpenShift's default certificate or **Application is not
+available**, check the Route and certificate for this hostname.
 
 <a id="declare-the-browser-access-the-console-checks"></a>
 

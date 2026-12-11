@@ -16,8 +16,9 @@ OpenAI-compatible model endpoint, start with
 ## Select the tenant
 
 For one person's Agents and model credentials, use a
-[dedicated Namespace](dedicated-namespaces.md).
+[dedicated Namespace](create-agent-in-dedicated-namespace.md).
 
+For a shared Agent, follow [Create Team Claw](create-team-claw.md).
 For team access, use the [OCE user onboarding plan](user-onboarding.md).
 
 The OCC Namespace ID and the Kubernetes tenant namespace are different values.
@@ -40,9 +41,12 @@ export GATEWAY_NAMESPACE="$TENANT_NAMESPACE"
 deploy/rhoai/bin/occ namespace get "$OCC_NAMESPACE"
 ```
 
-Expect the Namespace to be `ready`. Attach the tenant to the private Gateway;
-the Envoy NetworkPolicy admits supervisor Pods only from attached namespaces,
-and the workspace node cannot pair without this label.
+Expect the Namespace to be `ready`.
+
+### Label the backing namespace for private routing
+
+Attach the tenant to the private Gateway. The Envoy NetworkPolicy admits
+supervisor Pods from attached namespaces so the workspace node can pair.
 
 ```bash
 oc get namespace "$TENANT_NAMESPACE" -o json |
