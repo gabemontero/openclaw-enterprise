@@ -26,6 +26,7 @@ import {
   type PluginDriver,
 } from "@openclaw-enterprise/contracts";
 import { ConfigurationHarnessError, matchesPluginTemplate } from "@openclaw-enterprise/occ";
+import { intersectCredentialRequests } from "@openclaw-enterprise/contracts";
 import { asRecord, isNonEmptyString } from "@openclaw-enterprise/utils";
 import { exactDnsName } from "../credential-source-endpoint.ts";
 import { googleWorkspaceCredentialPolicy } from "./google-workspace/credential-policy.ts";
@@ -812,6 +813,27 @@ function acceptsManagedSource(
 ): boolean {
   if ("server" in install) {
     return requirement === install.slotId && managedMcpSlotAcceptsSource(install, source, template);
+  }
+  // A static bearer Source bound to a static Connection Template covers the
+  // reviewed reads for connectors whose backend token is not an OAuth grant
+  // (for example a Red Hat Developer Hub externalAccess token). This mirrors
+  // the manual-template branch below, narrowed by exact request intersection.
+  if (
+    source.ownerCapability === "token_service" &&
+    source.state === "ready" &&
+    source.type === "static" &&
+    source.connectionTemplateId !== undefined &&
+    template !== undefined &&
+    template.templateId === source.connectionTemplateId &&
+    template.mode === "static"
+  ) {
+    const requests = manualSlotRequests(install, requirement);
+    return (
+      !!requests &&
+      requests.some(
+        (request) => intersectCredentialRequests([request], template.destinations).length > 0,
+      )
+    );
   }
   if (
     source.ownerCapability !== "token_service" ||
