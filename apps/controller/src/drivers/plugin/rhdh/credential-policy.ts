@@ -4,7 +4,10 @@ import { rhdhCatalogRequests, rhdhDeployment } from "./operations.ts";
 
 type Executable = { executable: string; binaryPath: string };
 
-function rhdhRequest(route: { method: string; path: string }): PluginDeploymentNetworkRequirement["match"] {
+function rhdhRequest(route: {
+  method: string;
+  path: string;
+}): PluginDeploymentNetworkRequirement["match"] {
   const deployment = rhdhDeployment();
   return {
     binary: deployment.connectBinary,
