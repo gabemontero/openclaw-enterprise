@@ -152,6 +152,13 @@ export class ManagedOpenShellSandbox extends OpenShellSandboxDriver {
       // Node initializes this cache before the Harness bootstrap runs.
       environment.NODE_COMPILE_CACHE = `${RUNTIME_ROOT}/node-compile-cache`;
       environment.OPENCLAW_NODE_TRUSTED_WRITABLE_ANCESTORS = '["/sandbox"]';
+      // TODO(temp-root-short-path): the sandbox /tmp is 0777 without the sticky
+      // bit, so OpenClaw falls back to the long node-state temp path, whose
+      // Unix socket exceeds the kernel's path limit (listen EINVAL). DATA is a
+      // short private directory under the trusted /sandbox root. Remove when
+      // OpenShell creates /tmp with the sticky bit or OpenClaw shortens the
+      // fallback.
+      environment.OPENCLAW_INTERNAL_WORKER_TMPDIR = DATA;
     }
     for (const directory of context.requirements.retainedDirectories) {
       if (
