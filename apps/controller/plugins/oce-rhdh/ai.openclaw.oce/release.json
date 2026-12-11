@@ -11,12 +11,9 @@
     "mode": "dedicated",
     "computeImplementations": ["occ/kubernetes"]
   },
-  "capabilities": { "gateway": ["skill"], "harness": ["cli"] },
   "credentials": {
     "account": {
       "label": "RHDH backend token",
-      "issuer": "https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com",
-      "tokenEndpoint": "https://rolling-demo-backstage-rolling-demo-ns.apps.gmontero422.rhdh-pai.devfile-ci.com/api/token",
       "delivery": { "role": "harness", "env": "RHDH_TOKEN", "presentation": "bearer" }
     }
   },
